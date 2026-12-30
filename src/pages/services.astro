@@ -3,7 +3,9 @@ import Photo from '../components/Photo.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ServiceListLive from '../components/ServiceListLive.astro';
 import Base from '../layouts/Base.astro';
-import kitchen from '../assets/images/woman-washing-vegetables.jpg';
+import { consulting, firstCall, placement } from '../lib/services.ts';
+import bench from '../assets/images/couple-on-lakeside-bench.jpg';
+import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
 ---
 <Base
   title="Senior Living Kit | Assisted Living & Care Consulting Services — Senior Living Kit"
@@ -11,25 +13,38 @@ import kitchen from '../assets/images/woman-washing-vegetables.jpg';
   theme="bright"
 >
   <section class="section theme-bright top">
-    <h1>How We Help</h1>
-    <p class="large">Every family starts with a free consultation.</p>
+    <h1>Two Ways We Help</h1>
+    <p class="large">{firstCall}</p>
   </section>
 
   <section class="section offers">
-    <div class="grid">
-      <div class="picture"><Photo src={kitchen} alt="An older woman washing vegetables at a kitchen sink" /></div>
-      <div class="words">
-        {/* The page is static. The list is fetched on each visit, so the nursing home switch
-            takes effect at once. Until it arrives, or if it fails, nursing homes stay hidden. */}
-        <ServiceListLive server:defer>
-          <ServiceList slot="fallback" showNursingHomes={false} />
-        </ServiceListLive>
-        <p class="note">We tell you in writing who pays us, and you can stop at any time.</p>
-        <div class="buttons">
-          <a class="button" href="/get-started">Book a Free Consultation</a>
-          <a class="pdf" href="/services-and-fees.pdf">Download services &amp; fees (PDF)</a>
+    <div class="pair">
+      <article>
+        <Photo src={bench} alt="An older couple sitting together on a bench by the water" position="50% 72%" />
+        <div>
+          <h2>{placement.name}</h2>
+          <strong>{placement.fee}</strong>
+          <p>{placement.short}</p>
         </div>
-      </div>
+      </article>
+      <article>
+        <Photo src={coffee} alt="A woman relaxing outdoors with a cup of coffee" position="50% 30%" />
+        <div>
+          <h2>{consulting.name}</h2>
+          <strong>{consulting.fee}</strong>
+          <p>{consulting.short}</p>
+          {/* The page is static. This list is fetched on each visit, so the nursing home switch
+              takes effect at once. Until it arrives, or if it fails, nursing homes stay hidden. */}
+          <ServiceListLive server:defer>
+            <ServiceList slot="fallback" showNursingHomes={false} />
+          </ServiceListLive>
+        </div>
+      </article>
+    </div>
+    <div class="next">
+      <a class="button" href="/get-started">Book Your Free Call</a>
+      <a class="pdf" href="/services-and-fees.pdf">Download services &amp; fees (PDF)</a>
+      <p>We tell you in writing who pays us, and you can stop at any time.</p>
     </div>
   </section>
 </Base>
@@ -37,16 +52,23 @@ import kitchen from '../assets/images/woman-washing-vegetables.jpg';
   .top { padding-block: calc(var(--header) + 4px) 34px; text-align: center; }
   h1 { font-size: var(--h2); }
   .top p { margin: 6px 0 0; }
-  .offers { padding-block: 44px 60px; }
-  .picture { --col: 1 / span 9; }
-  .words { --col: 11 / span 14; }
-  .note { margin: 18px 0 0; font-size: var(--small); }
-  .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 20px; }
+  .offers { padding-block: 40px 56px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1180px; margin: 0 auto; }
+  article { background: var(--mist); }
+  article :global(img) { height: 190px; }
+  article > div { padding: 26px 32px 30px; }
+  h2 { font-size: 34px; line-height: 1.2; }
+  strong { color: var(--teal); font-size: 20px; font-weight: 600; }
+  article p { margin: 10px 0 0; line-height: 1.55; }
+  .next { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 28px; text-align: center; }
+  .next p { flex-basis: 100%; margin: 0; font-size: var(--small); }
   .pdf { text-underline-offset: 0.2em; }
   @media (max-width: 767px) {
     .top { padding-bottom: 24px; }
-    .offers { padding-block: 24px 40px; }
-    .picture { display: none; }
-    .buttons { flex-direction: column; }
+    .offers { padding-block: 20px 40px; }
+    .pair { grid-template-columns: 1fr; gap: 20px; }
+    article :global(img) { height: 110px; }
+    article > div { padding: 20px 22px 24px; }
+    h2 { font-size: 30px; }
   }
 </style>
