@@ -27,6 +27,7 @@ npm run build    # production build, written to .amplify/
 | A page's words or pictures | `src/pages/` (for example `about.astro`) |
 | Phone number, social links, menu | `src/lib/site.ts` |
 | Services and their fees | `src/lib/services.ts` (shown by `src/components/ServiceList.astro`) |
+| The services and fees PDF | Change `src/lib/services.ts`, then run `node guide/make.mjs src/assets/guide` (needs Playwright) |
 | Form questions | `src/lib/forms.ts` (the page and the server both use it) |
 | Admin on/off switches | `src/lib/settings.ts` |
 | Colours, type sizes | the top of `src/styles/global.css` |
