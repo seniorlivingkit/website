@@ -57,6 +57,12 @@ export const forms = {
       ...fullName,
       ...contactDetails,
       { name: 'newsletter', label: '', type: 'checkbox', options: ['Sign up for news and updates'] },
+      {
+        name: 'service',
+        label: 'What can we help you with?',
+        type: 'radio',
+        options: ['Finding a senior living community', 'A care assessment', 'Consulting', 'I’m not sure yet'],
+      },
       { name: 'subject', label: 'Subject', type: 'text', required: true },
       message,
     ],

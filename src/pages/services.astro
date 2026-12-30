@@ -1,8 +1,11 @@
 ---
 import Accordion from '../components/Accordion.astro';
 import Backdrop from '../components/Backdrop.astro';
+import PaidServices from '../components/PaidServices.astro';
+import PaidServicesLive from '../components/PaidServicesLive.astro';
 import Photo from '../components/Photo.astro';
 import Base from '../layouts/Base.astro';
+import * as offers from '../lib/services.ts';
 import hero from '../assets/images/cozy-blanket-and-mug.jpg';
 import kitchen from '../assets/images/woman-washing-vegetables.jpg';
 import hands from '../assets/images/folded-hands.jpg';
@@ -32,14 +35,14 @@ const consulting = [
   <section class="section">
     <div class="intro">
       <h2>How We Help</h2>
-      <h4><em>At Senior Living Kit, we offer two distinct types of support—<strong>placement services</strong> and <strong>consulting services</strong>—to meet you exactly where you are in your journey.</em></h4>
+      <h4><em>At Senior Living Kit, we offer three types of support—<strong>placement services</strong>, <strong>planning and search services</strong> and <strong>consulting services</strong>—to meet you exactly where you are in your journey.</em></h4>
     </div>
     <div class="grid row-1">
       <div class="picture"><Photo src={kitchen} alt="An older woman washing vegetables at a kitchen sink" /></div>
       <div class="offer">
         <div class="card">
-          <h4>Placement Services - FREE</h4>
-          <p>If you or your loved one is ready to explore senior living communities, we offer hands-on placement support at <strong>no cost to families</strong>. We're compensated by the community you choose, so you can receive expert guidance without the added financial burden. We work primarily in <em>Central Texas - Georgetown, Austin, Roundrock, Cedar Park, Pflugerville, San Antonio</em></p>
+          <h4>{offers.placement.name} - FREE</h4>
+          <p>If you or your loved one is ready to explore senior living communities, we offer hands-on placement support in our partner communities at <strong>no cost to families</strong>. We're compensated by the partner community you choose, so you can receive expert guidance without the added financial burden. We work primarily in <em>Central Texas - Georgetown, Austin, Roundrock, Cedar Park, Pflugerville, San Antonio</em></p>
         </div>
         <Accordion items={placement} />
         <a class="button" href="/get-started">Schedule Your Free Consultation</a>
@@ -48,7 +51,7 @@ const consulting = [
     <div class="grid row-2">
       <div class="offer">
         <div class="card">
-          <h4>Consulting Services - $150/hour</h4>
+          <h4>Consulting Services - {offers.consulting.fee}</h4>
           <p>Not ready to move—or need support beyond placement? We offer <strong>paid consulting services</strong> to guide you through other complex areas of senior care.</p>
         </div>
         <Accordion items={consulting} />
@@ -58,6 +61,12 @@ const consulting = [
       <div class="picture"><Photo src={hands} alt="An older person's hands folded over a gingham apron" /></div>
     </div>
   </section>
+
+  {/* The rest of the page is static. This part is fetched on each visit, so the nursing home
+      switch takes effect at once. Until it arrives, or if it fails, nursing homes stay hidden. */}
+  <PaidServicesLive server:defer>
+    <PaidServices slot="fallback" showNursingHomes={false} />
+  </PaidServicesLive>
 
   <section class="section theme-light">
     <div class="grid testimonial">
