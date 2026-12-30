@@ -1,10 +1,10 @@
 ---
-import { consultingItems } from '../lib/services.ts';
+import { whatYouReceive } from '../lib/services.ts';
 
 interface Props { showNursingHomes: boolean }
 ---
 <ul>
-  {consultingItems(Astro.props.showNursingHomes).map(({ name }) => <li>{name}</li>)}
+  {whatYouReceive(Astro.props.showNursingHomes).map(({ short }) => short && <li>{short}</li>)}
 </ul>
 <style>
   ul { margin: 14px 0 0; padding-left: 1.2em; list-style: disc; line-height: 1.7; }

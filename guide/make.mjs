@@ -17,10 +17,9 @@ const image = (name) => data(`src/assets/images/${name}`, name.endsWith('png') ?
 const photo = `data:image/jpeg;base64,${(await sharp(new URL('src/assets/images/couple-on-lakeside-bench.jpg', root).pathname).resize(1500).jpeg({ quality: 80 }).toBuffer()).toString('base64')}`;
 const font = (family, file, weight, style = 'normal') =>
   `@font-face{font-family:'${family}';font-weight:${weight};font-style:${style};src:url(${data(`node_modules/@fontsource/${file}.woff2`, 'font/woff2')})}`;
-const retainer = s.consulting.fee;
 
 const page = (nursing) => {
-  const items = s.consultingItems(nursing);
+  const items = s.whatYouReceive(nursing);
   const foot = (n) => `<footer><span>(985) 778-3221</span><span>www.seniorlivingkit.com</span><span>${n} of 2</span></footer>`;
   return `<!doctype html><html lang="en"><meta charset="utf-8"><title>Senior Living Kit: Services and Fees</title><style>
 ${font('News', 'newsreader/files/newsreader-latin-400-normal', 400)}${font('News', 'newsreader/files/newsreader-latin-400-italic', 400, 'italic')}
@@ -36,25 +35,31 @@ h1,h2,h3{font-family:News;font-weight:400;line-height:1.15}h1{font-size:44pt;col
 .two{display:grid;grid-template-columns:1fr 1fr;gap:.5in;margin-top:.32in}.two h3{padding-top:.14in;border-top:2pt solid #046361}
 .price{margin:.04in 0 .08in;font-weight:600;font-size:12.5pt;color:#8a6a24}
 .head{display:flex;justify-content:space-between;align-items:center;padding:.4in .7in;background:#046361}.head h2{color:#fff}.head img{height:.62in}
-.cards{display:grid;grid-template-columns:repeat(${items.length === 4 ? 2 : 3},1fr);gap:.26in .4in}.cards h3{margin-bottom:.06in}.cards ul{margin-top:.1in;padding-left:.17in;font-size:10.5pt;line-height:1.4}.cards li{margin-top:.05in}.cards p:not(.price){font-size:10.5pt;line-height:1.45}
-table{width:100%;margin-top:.12in;border-collapse:collapse;text-align:left}th,td{padding:.075in .1in .075in 0;border-bottom:.75pt solid #b9c8c5;font-weight:400}thead th{font-weight:600;font-size:10pt}tbody th{font:14pt/1.2 News}
+ul.get{columns:2;column-gap:.4in;margin-top:.1in;padding-left:.18in;font-size:10.5pt;line-height:1.4}ul.get li{margin-bottom:.06in;break-inside:avoid}.bill{margin-top:.12in;font-size:10.5pt}.small{margin-top:.16in;font-size:9.5pt;line-height:1.45}
+table{width:100%;margin-top:.12in;border-collapse:collapse;text-align:left}th,td{padding:.075in .1in .075in 0;border-bottom:.75pt solid #b9c8c5;font-weight:400}td{font-size:10.5pt;line-height:1.4}tbody th{width:2.1in;font:14pt/1.2 News}
 .fees{margin-top:.3in}.know{margin-top:.24in;padding:.18in .25in;background:#dfe8e6;font-size:10pt;line-height:1.45}
 .start{margin-top:.34in;font-size:11.5pt}
-mark{padding:0 .07in;background:#ffe9a8;color:#3f4a49;font-weight:600}
 footer{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;padding:.17in .7in;background:#495a58;color:#fff;font-size:10.5pt}
-.draft{position:absolute;top:.15in;right:.2in;z-index:2;padding:.02in .12in;background:#ffe9a8;font-weight:600;font-size:9pt}
 </style><body>
 <section class="page">
 <div class="top"><div class="brand"><img src="${image('senior-living-kit-badge-gold.png')}" alt="Senior Living Kit"></div><img class="photo" src="${photo}" alt=""></div>
 <div class="body"><h1>Services &amp; Fees</h1><p class="lead">Finding the next home is a family decision. Here is how we can help, and what it costs, before you commit to anything.</p>
 <div class="two"><div><h3>${s.placement.name}</h3><p class="price">${s.placement.fee}</p><p>${s.placement.short}</p></div>
-<div><h3>${s.consulting.name}</h3><p class="price">${retainer}</p><p>${s.consulting.short}</p></div></div>
+<div><h3>${s.consulting.name}</h3><p class="price">${s.consulting.fee}</p><p>${s.consulting.short} ${s.consulting.refund}</p></div></div>
 <div class="know start"><strong>${s.firstCall}</strong> Call (985) 778-3221 or visit www.seniorlivingkit.com/get-started. We work primarily in Central Texas: Georgetown, Austin, Round Rock, Cedar Park, Pflugerville and San Antonio.</div></div>
 ${foot(1)}</section>
-<section class="page"><div class="head"><h2>Consulting in detail</h2><img src="${image('senior-living-kit-wordmark-light.png')}" alt="Senior Living Kit"></div>
-<div class="body" style="padding-top:.32in"><div class="cards">${items.map((p) => `<div><h3>${p.name}</h3><p>${p.summary}</p><ul>${p.includes.map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>
-<div class="fees"><h2>Fees at a glance</h2><table><thead><tr><th>Service</th><th>Fee</th><th>Who pays us</th></tr></thead><tbody><tr><th>First phone call</th><td>Free</td><td>No charge</td></tr><tr><th>${s.placement.name}</th><td>${s.placement.fee}</td><td>The community you choose</td></tr><tr><th>${s.consulting.name}</th><td>${retainer}</td><td>You</td></tr></tbody></table></div>
-<div class="know">Whenever we refer you to a community, we tell you in writing who pays us. Our list may not include every community that fits your needs, and you can stop working with us at any time. A care assessment is a planning tool, not a medical evaluation.</div></div>
+<section class="page"><div class="head"><h2>What you receive</h2><img src="${image('senior-living-kit-wordmark-light.png')}" alt="Senior Living Kit"></div>
+<div class="body" style="padding-top:.3in"><p>With consulting, your hours can go toward any of these:</p>
+<ul class="get">${items.map((x) => `<li>${x.full}</li>`).join('')}</ul>
+<p class="bill"><strong>Every bill says what we did.</strong> For example: “March 4, 2 hours: Toured two communities with you and sent your updated comparison sheet. $300”</p>
+<div class="fees"><h2>Fees at a glance</h2><table><tbody>
+<tr><th>First phone call</th><td>Free</td></tr>
+<tr><th>${s.placement.name}</th><td><strong>${s.placement.fee}.</strong> ${s.placement.limit}. The community you choose pays us.</td></tr>
+<tr><th>One-hour consultation</th><td><strong>$150,</strong> counted toward your retainer if you continue.</td></tr>
+<tr><th>${s.consulting.name}</th><td><strong>$1,500 retainer</strong> for your first 10 hours, then <strong>$150 an hour.</strong></td></tr>
+<tr><th>Mileage for consulting</th><td>Free within 15 miles of our Cedar Park office. Miles beyond that are billed at the current IRS mileage rate.</td></tr></tbody></table></div>
+<div class="know"><strong>About your retainer.</strong> ${s.consulting.refund} We send it after the community has paid us and its payment is final, up to the amount we were paid. If the community doesn’t pay us, or you decide not to move, we return any hours you didn’t use. The refund doesn’t apply ${nursing ? 'to nursing homes, or ' : ''}when Medicaid or another government program helps pay for care.</div>
+<p class="small">${s.moveHelp} We tell you in writing who pays us for each community. Our list may not include every community that fits your needs, and you can stop working with us at any time. We offer guidance, not medical, legal or financial advice.</p></div>
 ${foot(2)}</section></body></html>`;
 };
 

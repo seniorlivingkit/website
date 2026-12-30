@@ -1,45 +1,39 @@
-// The two services and their fees, shown on the Services page. The summary and what is
-// included for each part of consulting are in the PDF, which guide/make.mjs makes from this file.
+// The two services and their fees, shown on the Services page and in the PDF, which
+// guide/make.mjs makes from this file.
 
 export const firstCall = 'Your first phone call is always free.';
 
 export const placement = {
   name: 'Placement',
   fee: 'Free to families',
-  short: 'We find communities that fit your budget and location, and go with you on every tour. Then we give you a side-by-side comparison sheet, answer your questions, and help you decide with confidence. The community you choose pays us.',
+  short: 'We find communities that fit your budget and location, and go with you on up to three tours. Then we give you a side-by-side comparison sheet, answer your questions, and help you decide with confidence. The community you choose pays us.',
+  limit: 'Up to three tours or 60 days, whichever comes first',
 };
 
 export const consulting = {
   name: 'Consulting',
-  fee: '$150 an hour, with a retainer to start',
-  short: 'For when you need more than placement, or aren’t ready to move. We’ll go over the retainer on your free call.',
+  fee: '$150 an hour',
+  short: 'For more tours, communities that don’t pay us, or help planning ahead. A $1,500 retainer covers your first 10 hours.',
+  refund: 'If you move into a community that pays us, we refund your $1,500 retainer.',
 };
 
-export type ConsultingItem = { name: string; summary: string; includes: string[] };
+export const moveHelp = 'Need help downsizing or moving? We’ll connect you with a NASMM-certified move manager. Move managers and other professionals we recommend don’t pay us.';
 
-const items: ConsultingItem[] = [
-  {
-    name: 'Care assessments',
-    summary: 'Not sure how much help is needed? We meet with you, look at the whole picture, and give you a written plan.',
-    includes: ['Daily life, safety, health needs and budget', 'A recommended level of care', 'A call to go over next steps'],
-  },
-  {
-    name: 'Searches beyond our partners',
-    summary: 'Sometimes the right place isn’t one of our partner communities. We search the ones that don’t pay us, too.',
-    includes: ['A shortlist matched to your needs', 'Tours we schedule, and go on with you every time', 'A comparison sheet to review afterward'],
-  },
-  {
-    name: 'Downsizing and family planning',
-    summary: 'Talk through what comes next with Kit, at your own pace.',
-    includes: ['A plan for sorting, selling and moving', 'How care is paid for, in plain language', 'Help getting the family on the same page'],
-  },
+export type Received = { short?: string; full: string };
+
+/** What families receive for consulting hours. The page lists the short ones, the PDF lists them all. */
+const received: Received[] = [
+  { short: 'A care assessment', full: 'A care assessment: needs, budget, location and timing' },
+  { short: 'A personal shortlist', full: 'A personal shortlist, including communities that don’t pay us' },
+  { full: 'A license and state inspection check on each community' },
+  { short: 'Tours arranged, with Kit at every one', full: 'Tours arranged for you, with Kit at every one' },
+  { short: 'A side-by-side comparison sheet', full: 'A side-by-side comparison sheet' },
+  { full: 'Help with pricing, fees and what to ask before you sign' },
+  { full: 'Family calls or meetings' },
+  { short: 'A written summary with next steps', full: 'A written summary of recommendations and next steps' },
 ];
 
 /** Shown only while the nursing home switch in the admin area is on. */
-const nursingHomes: ConsultingItem = {
-  name: 'Nursing home searches',
-  summary: 'When skilled nursing is the right level of care, we help you compare homes and get ready for admission.',
-  includes: ['A shortlist that fits your care and payment needs', 'Tours with you, and a comparison sheet', 'A checklist for the paperwork'],
-};
+const nursingHomes: Received = { short: 'Nursing home searches', full: 'Nursing home searches, when skilled nursing is the right level of care' };
 
-export const consultingItems = (showNursingHomes: boolean) => (showNursingHomes ? [...items, nursingHomes] : items);
+export const whatYouReceive = (showNursingHomes: boolean) => (showNursingHomes ? [...received, nursingHomes] : received);
