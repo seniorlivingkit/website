@@ -6,7 +6,7 @@ export const firstCall = 'Your first phone call is always free.';
 export const placement = {
   name: 'Placement',
   fee: 'Free to families',
-  short: 'We find communities that fit, schedule your tours, go with you on every one, and give you a comparison sheet. The community you choose pays us.',
+  short: 'We find communities that fit your budget and location, and go with you on every tour. Then we give you a side-by-side comparison sheet, answer your questions, and help you decide. The community you choose pays us.',
 };
 
 export const consulting = {
