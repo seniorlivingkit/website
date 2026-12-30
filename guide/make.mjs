@@ -38,8 +38,8 @@ table{width:100%;margin-top:.12in;border-collapse:collapse;text-align:left}th,td
 .fees{margin-top:.3in}.know{margin-top:.24in;padding:.18in .25in;background:#dfe8e6;font-size:10pt;line-height:1.45}
 .start{margin-top:.27in;font-size:11.5pt}
 footer{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;padding:.17in .7in;background:#495a58;color:#fff;font-size:10.5pt}
-.second .body{padding-top:.2in}.second p{font-size:12pt;line-height:1.4}.second ul.get{margin-top:.08in;font-size:12pt;line-height:1.35}.second ul.get li{margin-bottom:.05in}.second td{font-size:12pt;line-height:1.35}.second tbody th{font-size:15pt}
-.second .bill{margin-top:.08in}.second .fees{margin-top:.17in}.second table{margin-top:.04in}.second th,.second td{padding-block:.06in}.second .know{margin-top:.17in;padding:.13in .2in;font-size:11.5pt;line-height:1.38}.second .small{margin-top:.12in;font-size:10.5pt;line-height:1.38}
+.second .body{padding-top:.2in}.second p{font-size:12pt;line-height:1.4}.second ul.get{margin-top:.08in;font-size:12pt;line-height:1.35}.second ul.get li{margin-bottom:.05in}.second td{font-size:12pt;line-height:1.35}.second tbody th{font-size:14pt}.second .paid{margin-top:.08in;font-size:11.5pt;line-height:1.38}
+.second .bill{margin-top:.08in}.second .fees{margin-top:.17in}.second table{margin-top:.04in}.second th,.second td{padding-block:.055in}.second .know{margin-top:.17in;padding:.13in .2in;font-size:11.5pt;line-height:1.38}.second .small{margin-top:.12in;font-size:10.5pt;line-height:1.38}
 </style><body>
 <section class="page">
 <div class="top"><img class="photo" src="${photo}" alt=""><div class="brand"><img src="${image('senior-living-kit-badge-gold.png')}" alt="Senior Living Kit"></div></div>
@@ -59,7 +59,8 @@ ${foot(1)}</section>
 <tr><th>${s.consulting.name}</th><td><strong>$1,500 retainer</strong> for your first 10 hours, then <strong>$150 an hour.</strong></td></tr>
 <tr><th>Mileage for consulting</th><td>Free within 15 miles of our Cedar Park office. Miles beyond that are billed at the current IRS mileage rate.</td></tr></tbody></table></div>
 <div class="know"><strong>About your retainer.</strong> ${s.consulting.refund} We send it after the community has paid us and its payment is final, up to the amount we were paid. If the community doesn’t pay us, or you decide not to move, we return any hours you didn’t use. The refund doesn’t apply ${nursing ? 'to nursing homes, or ' : ''}when Medicaid or another government program helps pay for care.</div>
-<p class="small">${s.moveHelp} We tell you in writing who pays us for each community. Our list may not include every community that fits your needs, and you can stop working with us at any time. We offer guidance, not medical, legal or financial advice.</p></div>
+<p class="small">${s.moveHelp} We tell you in writing who pays us for each community. Our list may not include every community that fits your needs, and you can stop working with us at any time. We offer guidance, not medical, legal or financial advice.</p>
+<p class="paid"><strong>How we are paid:</strong> We give you a written disclosure statement that explains how senior living communities pay us when you move in.</p></div>
 ${foot(2)}</section></body></html>`;
 };
 
