@@ -6,8 +6,8 @@ export const firstCall = 'Your first phone call is always free.';
 export const placement = {
   name: 'Placement',
   fee: 'Free to families',
-  short: 'We find communities that fit your budget and location, then book your tours and go with you on every one. Your first three tours are free. After your tours, we create a side-by-side comparison sheet, answer your questions, and help you decide with confidence. The community you choose pays us.',
-  limit: 'We go with you on every tour, and your first three are free, for up to 60 days. After that, tours are part of consulting',
+  short: 'We find communities that fit your budget and location, then book your tours. A Certified Senior Advisor or a member of our team will accompany you on every one, and your first three tours are free. After your tours, we create a side-by-side comparison sheet, answer your questions, and help you decide with confidence. The community you choose pays us.',
+  limit: 'A Certified Senior Advisor or a member of our team will accompany you on every tour, and your first three are free, for up to 60 days. After that, tours are part of consulting',
 };
 
 export const consulting = {
@@ -29,7 +29,7 @@ const received: Received[] = [
   { short: 'A care assessment', full: 'A care assessment: needs, budget, location and timing' },
   { short: 'A personal shortlist', full: 'A personal shortlist, including communities that don’t pay us' },
   { full: 'A license and state inspection check on each community' },
-  { short: 'Tours arranged, with Kit at every one', full: 'Tours arranged for you, with Kit at every one' },
+  { short: 'Tours arranged, with an advisor or team member at every one', full: 'Tours arranged for you, with a Certified Senior Advisor or a member of our team at every one' },
   { short: 'A side-by-side comparison sheet', full: 'A side-by-side comparison sheet' },
   { full: 'Help with pricing, fees and what to ask before you sign' },
   { full: 'Family calls or meetings' },

@@ -1,10 +1,13 @@
 ---
+import { Image } from 'astro:assets';
 import Photo from '../components/Photo.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ServiceListLive from '../components/ServiceListLive.astro';
 import Base from '../layouts/Base.astro';
 import { consulting, firstCall, moveHelp, nationwide, placement } from '../lib/services.ts';
 import bench from '../assets/images/couple-on-lakeside-bench.jpg';
+import walking from '../assets/images/couple-walking-garden-path.jpg';
+import badge from '../assets/images/senior-living-kit-badge-gold.png';
 import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
 ---
 <Base
@@ -12,15 +15,17 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
   description="Get expert senior care consulting, housing guidance, and placement services. Senior Living Kit helps families find the right senior living solutions easily."
   theme="bright"
 >
-  <section class="section theme-bright top">
-    <h1>Two Ways We Help</h1>
-    <p class="large">{firstCall}</p>
+  <section class="section theme-bright bar"></section>
+  <section class="blend">
+    <Photo src={bench} alt="An older couple sitting together on a bench by the water" sizes="(min-width: 768px) 60vw, 100vw" position="50% 92%" />
+    <span class="logo-spot"><Image src={badge} alt="Senior Living Kit" width={400} loading="eager" /></span>
+    <div class="words"><h1>Two Ways We Help</h1><p class="large">{firstCall}</p></div>
   </section>
 
   <section class="section offers">
     <div class="pair">
       <article>
-        <Photo src={bench} alt="An older couple sitting together on a bench by the water" position="50% 72%" />
+        <Photo src={walking} alt="An older couple walking hand in hand along a garden path" position="50% 40%" />
         <div>
           <h2>{placement.name}</h2>
           <strong>{placement.fee}</strong>
@@ -52,9 +57,15 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
   </section>
 </Base>
 <style>
-  .top { padding-block: calc(var(--header) + 4px) 34px; text-align: center; }
-  h1 { font-size: var(--h2); }
-  .top p { margin: 6px 0 0; }
+  .bar { padding: var(--header) 0 0; }
+  .blend { --h: min(24vw, 420px); position: relative; display: flex; align-items: center; gap: 3vw; height: var(--h); padding-left: var(--gutter); overflow: hidden; background: var(--mist); }
+  .blend > :global(.photo) { position: absolute; inset: 0 0 0 auto; width: calc(var(--h) * 2.35); }
+  .logo-spot { position: relative; flex: none; }
+  .logo-spot img { width: auto; height: calc(var(--h) * 0.84); }
+  .words { position: relative; }
+  .blend h1 { font-size: min(3.3vw, 58px); color: var(--teal); }
+  .blend p { margin: 6px 0 0; font-size: min(var(--large), 2.1vw); }
+  .blend > :global(.photo) { mask-image: linear-gradient(to right, transparent, #0001 6%, #0004 14%, #0009 23%, #000d 31%, #000 40%); }
   .offers { padding-block: 40px 56px; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1180px; margin: 0 auto; }
   article { background: var(--mist); }
@@ -71,7 +82,13 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
   .next p { flex-basis: 100%; margin: 0; font-size: var(--small); }
   .pdf { padding: 10px 0; text-underline-offset: 0.2em; }
   @media (max-width: 767px) {
-    .top { padding-bottom: 24px; }
+    .blend { --h: 58vw; height: auto; padding: 0; flex-direction: column-reverse; align-items: stretch; gap: 0; }
+    .words { position: relative; padding: 16px 20px; background: var(--teal); text-align: center; color: #fff; }
+    .blend h1 { color: #fff; font-size: var(--h2); }
+    .blend p { font-size: var(--large); }
+    .blend > :global(.photo) { inset: auto 0 0 auto; height: var(--h); width: 76vw; object-position: 60% 92% !important; }
+    .logo-spot { height: var(--h); display: flex; align-items: center; padding-left: 4vw; }
+    .logo-spot img { height: 46vw; }
     .offers { padding-block: 20px 40px; }
     .pair { grid-template-columns: 1fr; gap: 20px; }
     article :global(img) { height: 110px; }
