@@ -58,13 +58,10 @@ Inquiries are personal details about real people. Never put real ones in this re
 ## Put it on AWS
 
 1. **Email.** In the Amazon SES console, verify the address (or domain) for `FORMS_FROM`. A new SES account is in the "sandbox" and can only send to verified addresses, so verify `FORMS_TO` too.
-2. **Storage and sign-in.** In the [CloudFormation console](https://console.aws.amazon.com/cloudformation/), create a stack from `infra/inquiries.yaml`, in the Region where the app will run. Enter the email address that will sign in to `/admin`. AWS emails it a temporary password. The stack makes the DynamoDB table, the sign-in and the role the site runs as. Its **Outputs** tab lists the values for the next two steps.
-3. **App.** In the [Amplify console](https://console.aws.amazon.com/amplify/), create an app named `senior-living-kit` from this GitHub repository, with `main` as the production branch. `amplify.jsonc` holds the build settings. Add the variables above before you deploy. After this, each push to `main` deploys.
-4. **Permissions.** Give the app the role from the stack's `RoleArn` output, then deploy again:
-   ```sh
-   aws amplifygen3 env edit --env production --role-permissions-mode full --role-arn <RoleArn>
-   ```
-5. **Test.** `/admin` only accepts sign-ins at the address in `ADMIN_URL`. To test before the domain is connected, set the stack's `SiteUrl` and the app's `ADMIN_URL` to the address Amplify gives you, and change both to the real address afterwards. Send each form once, and check that it arrives by email and appears at `/admin`. The first sign-in asks for a new password and an authenticator app. Open a wrong address to check that the "page not found" page shows.
+2. **App.** In the [Amplify console](https://console.aws.amazon.com/amplify/), create an app from this GitHub repository, with `main` as the production branch. `amplify.jsonc` holds the build settings. After this, each push to `main` deploys. The site works right away, but its forms tell visitors to call instead until the next steps are done. This step is finished: the app is named `website`, in the Ohio Region (`us-east-2`).
+3. **Storage and sign-in.** In the [CloudFormation console](https://us-east-2.console.aws.amazon.com/cloudformation/), in the app's Region, create a stack from `infra/inquiries.yaml`. Enter the email address that will sign in to `/admin`, the address Amplify gave the site, and the app's name. AWS emails a temporary password. The stack makes the DynamoDB table, the sign-in and the role the site runs as. Its **Outputs** tab lists the values for the next step.
+4. **Connect them.** In the Amplify console, open the app's **Settings** and its `production` environment. Add the variables above. Under **Permissions**, choose the role from the stack's `RoleArn` output and turn on **Allow full permissions**. Then deploy again.
+5. **Test.** Send each form once, and check that it arrives by email and appears at `/admin`. The first sign-in asks for a new password, and Cognito asks for an authenticator app at the first or second one. `/admin` only accepts sign-ins at the address in `ADMIN_URL`, so when the real domain is connected, update the stack's `SiteUrl` and the app's `ADMIN_URL` to match. Delete the test inquiries before real ones arrive.
 6. **Domain.** Connect the domain, and add the DNS records it shows at your DNS provider:
    ```sh
    aws amplifygen3 domain add www.seniorlivingkit.com --env production --dns-type manual

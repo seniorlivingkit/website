@@ -13,8 +13,8 @@ Parameters:
     AllowedPattern: 'https://[^/]+'
   AppName:
     Type: String
-    Default: senior-living-kit
-    Description: The app's name in Amplify.
+    Default: website
+    Description: The app's exact name in Amplify. The site's role works for no other app.
 
 Resources:
   Inquiries:
