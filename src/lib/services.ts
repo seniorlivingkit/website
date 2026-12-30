@@ -11,9 +11,8 @@ export const placement = {
 
 export const consulting = {
   name: 'Consulting',
-  // To publish the retainer, put the amount here, for example '$500 retainer'.
-  fee: 'We’ll go over the fee on your free call',
-  short: 'For when you need more than placement, or aren’t ready to move. No paid work begins until you’ve agreed to the retainer.',
+  fee: '$150 an hour, with a retainer to start',
+  short: 'For when you need more than placement, or aren’t ready to move. We’ll go over the retainer on your free call.',
 };
 
 export type ConsultingItem = { name: string; summary: string; includes: string[] };
