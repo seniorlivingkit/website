@@ -1,6 +1,8 @@
 // The site's forms, defined once. The pages render from these definitions and
 // the server checks submissions against them.
 
+import { formatPhone } from './phone.ts';
+
 export type Field = {
   name: string;
   label: string;
@@ -11,36 +13,52 @@ export type Field = {
   autocomplete?: string;
   /** Show side by side under this shared heading. */
   group?: string;
+  /** How much of a row to take inside a group. Half, unless set. */
+  width?: 'full' | 'quarter';
   /** Only ask when another field has this answer. */
   showWhen?: { field: string; is: string };
 };
 
 export type FormDefinition = { title: string; submit: string; fields: Field[] };
 
-const fullName: Field[] = [
+export const fullName: Field[] = [
   { name: 'firstName', label: 'First Name', type: 'text', required: true, autocomplete: 'given-name', group: 'Name' },
   { name: 'lastName', label: 'Last Name', type: 'text', required: true, autocomplete: 'family-name', group: 'Name' },
 ];
-const email: Field = { name: 'email', label: 'Email', type: 'email', autocomplete: 'email' };
-const phone: Field = { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel' };
+const reach = 'How can we reach you?';
+/** Every form asks for these, and none can be sent without a phone number. */
+export const contactDetails: Field[] = [
+  { name: 'phone', label: 'Phone', type: 'tel', required: true, autocomplete: 'tel', group: reach },
+  { name: 'email', label: 'Email', type: 'email', autocomplete: 'email', group: reach },
+  { name: 'street', label: 'Street Address', type: 'text', autocomplete: 'address-line1', group: reach, width: 'full' },
+  { name: 'city', label: 'City', type: 'text', autocomplete: 'address-level2', group: reach },
+  { name: 'state', label: 'State', type: 'text', autocomplete: 'address-level1', group: reach, width: 'quarter' },
+  { name: 'zip', label: 'ZIP Code', type: 'text', autocomplete: 'postal-code', group: reach, width: 'quarter' },
+];
+
+/** The note under that heading. */
+export const REACH = {
+  group: reach,
+  hint: 'We need a phone number. Your email and address help too, so we have more than one way to reach you.',
+};
+
 const message: Field = { name: 'message', label: 'Message', type: 'textarea', required: true };
 
 export const forms = {
   contact: {
     title: 'Contact form',
     submit: 'Send',
-    fields: [...fullName, { ...email, required: true }, phone, { ...message, label: 'How Can We Help You?' }],
+    fields: [...fullName, ...contactDetails, { ...message, label: 'How Can We Help You?' }],
   },
   'get-started': {
     title: 'Get started form',
     submit: 'Submit',
     fields: [
       ...fullName,
-      { ...email, required: true },
+      ...contactDetails,
       { name: 'newsletter', label: '', type: 'checkbox', options: ['Sign up for news and updates'] },
       { name: 'subject', label: 'Subject', type: 'text', required: true },
       message,
-      { ...phone, required: true },
     ],
   },
   quiz: {
@@ -92,12 +110,14 @@ export const forms = {
         type: 'text',
         showWhen: { field: 'meet', is: 'No' },
       },
+      ...fullName,
+      ...contactDetails,
     ],
   },
   'quiz-consultation': {
     title: 'Quiz consultation request',
     submit: 'Submit',
-    fields: [...fullName, email, message, { ...phone, required: true }],
+    fields: [...fullName, ...contactDetails, message],
   },
 } satisfies Record<string, FormDefinition>;
 
@@ -108,18 +128,21 @@ export const HONEYPOT = 'website';
 
 const MAX_LENGTH = { textarea: 5000, other: 300 };
 
-export type Checked =
-  | { ok: true; answers: { label: string; value: string }[]; replyTo?: string; name?: string }
-  | { ok: false; errors: Record<string, string> };
+export type Answer = { name: string; label: string; value: string };
+export type Checked = { ok: true; answers: Answer[] } | { ok: false; errors: Record<string, string> };
 
 export function isFormId(id: unknown): id is FormId {
   return typeof id === 'string' && Object.hasOwn(forms, id);
 }
 
 export function checkSubmission(id: FormId, data: Record<string, unknown>): Checked {
-  const definition: FormDefinition = forms[id];
+  const { fields }: FormDefinition = forms[id];
+  return checkFields(fields, data);
+}
+
+export function checkFields(fields: Field[], data: Record<string, unknown>): Checked {
   const errors: Record<string, string> = {};
-  const answers: { label: string; value: string }[] = [];
+  const answers: Answer[] = [];
   const read = (name: string) => {
     const raw = data[name];
     return (Array.isArray(raw) ? raw : [raw])
@@ -128,10 +151,10 @@ export function checkSubmission(id: FormId, data: Record<string, unknown>): Chec
       .filter(Boolean);
   };
 
-  for (const field of definition.fields) {
+  for (const field of fields) {
     if (field.showWhen && !read(field.showWhen.field).includes(field.showWhen.is)) continue;
     const values = read(field.name);
-    const value = values.join(', ');
+    let value = values.join(', ');
     const limit = field.type === 'textarea' ? MAX_LENGTH.textarea : MAX_LENGTH.other;
 
     if (!value) {
@@ -143,16 +166,14 @@ export function checkSubmission(id: FormId, data: Record<string, unknown>): Chec
       errors[field.name] = 'Please choose one of the options.';
     else if (field.type === 'email' && !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(value))
       errors[field.name] = 'Please enter a valid email address.';
-    else if (field.type === 'tel' && value.replace(/\D/g, '').length < 7)
-      errors[field.name] = 'Please enter a valid phone number.';
-    answers.push({ label: field.label || value, value: field.label ? value : 'Yes' });
+    else if (field.type === 'tel') {
+      const phone = formatPhone(value);
+      if (phone) value = phone;
+      else errors[field.name] = 'Please enter a full phone number with area code, like (512) 555-0142.';
+    } else if (field.name === 'zip' && !/^\d{5}(-\d{4})?$/.test(value))
+      errors[field.name] = 'Please enter a 5-digit ZIP code.';
+    answers.push({ name: field.name, label: field.label || value, value: field.label ? value : 'Yes' });
   }
 
-  if (Object.keys(errors).length) return { ok: false, errors };
-  return {
-    ok: true,
-    answers,
-    replyTo: read('email')[0],
-    name: [read('firstName')[0], read('lastName')[0]].filter(Boolean).join(' ') || undefined,
-  };
+  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, answers };
 }

@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Senior Living Kit - storage and sign-in for website inquiries, and the role the website runs as.
+
+Parameters:
+  AdminEmail:
+    Type: String
+    Description: Who can sign in to review inquiries. AWS emails this address a temporary password.
+    AllowedPattern: '[^@\s]+@[^@\s]+\.[^@\s]+'
+  SiteUrl:
+    Type: String
+    Default: https://www.seniorlivingkit.com
+    Description: The website's address, with no slash at the end. Before the domain is connected, use the one Amplify gives you.
+    AllowedPattern: 'https://[^/]+'
+  AppName:
+    Type: String
+    Default: senior-living-kit
+    Description: The app's name in Amplify.
+
+Resources:
+  Inquiries:
+    Type: AWS::DynamoDB::Table
+    # Client records outlive this stack: deleting the stack leaves the table in place.
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{ AttributeName: id, AttributeType: S }]
+      KeySchema: [{ AttributeName: id, KeyType: HASH }]
+      DeletionProtectionEnabled: true
+      # Lets the table be restored to any second of the last 35 days.
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  Users:
+    Type: AWS::Cognito::UserPool
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      UserPoolName: !Sub ${AppName}-admin
+      UserPoolTier: LITE
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      # Nobody can register themselves. Add people in the Cognito console.
+      AdminCreateUserConfig: { AllowAdminCreateUserOnly: true }
+      # A code from an authenticator app is needed as well as the password.
+      MfaConfiguration: 'ON'
+      EnabledMfas: [SOFTWARE_TOKEN_MFA]
+      Policies: { PasswordPolicy: { MinimumLength: 12, TemporaryPasswordValidityDays: 7 } }
+      AccountRecoverySetting: { RecoveryMechanisms: [{ Name: verified_email, Priority: 1 }] }
+
+  SignInPage:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref Users
+      Domain: !Sub ${AppName}-${AWS::AccountId}
+
+  Website:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref Users
+      ClientName: website
+      GenerateSecret: false
+      SupportedIdentityProviders: [COGNITO]
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthFlows: [code]
+      AllowedOAuthScopes: [openid, email]
+      CallbackURLs: [!Sub '${SiteUrl}/admin/signed-in']
+      LogoutURLs: [!Sub '${SiteUrl}/']
+      PreventUserExistenceErrors: ENABLED
+      # How long a sign-in lasts.
+      IdTokenValidity: 8
+      TokenValidityUnits: { IdToken: hours }
+
+  Admin:
+    Type: AWS::Cognito::UserPoolUser
+    Properties:
+      UserPoolId: !Ref Users
+      Username: !Ref AdminEmail
+      DesiredDeliveryMediums: [EMAIL]
+      UserAttributes:
+        - { Name: email, Value: !Ref AdminEmail }
+        - { Name: email_verified, Value: 'true' }
+
+  SiteRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: amplifygen3.amazonaws.com }
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnLike: { aws:SourceArn: !Sub 'arn:${AWS::Partition}:amplifygen3:*:${AWS::AccountId}:app/${AppName}/environment/*' }
+      Policies:
+        - PolicyName: website
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Scan]
+                Resource: !GetAtt Inquiries.Arn
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource: !Sub arn:${AWS::Partition}:ses:*:${AWS::AccountId}:identity/*
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub arn:${AWS::Partition}:logs:*:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/*
+
+Outputs:
+  # Each of the first five is the value of the environment variable named in its description.
+  InquiriesTable: { Description: INQUIRIES_TABLE, Value: !Ref Inquiries }
+  AdminUrl: { Description: ADMIN_URL, Value: !Ref SiteUrl }
+  UserPoolId: { Description: COGNITO_USER_POOL_ID, Value: !Ref Users }
+  ClientId: { Description: COGNITO_CLIENT_ID, Value: !Ref Website }
+  SignInDomain: { Description: COGNITO_DOMAIN, Value: !Sub '${SignInPage}.auth.${AWS::Region}.amazoncognito.com' }
+  RoleArn: { Description: The role to give the Amplify app, Value: !GetAtt SiteRole.Arn }

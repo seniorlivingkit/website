@@ -1,5 +1,5 @@
 ---
-import { forms, HONEYPOT, type Field, type FormDefinition, type FormId } from '../lib/forms.ts';
+import { forms, HONEYPOT, REACH, type Field, type FormDefinition, type FormId } from '../lib/forms.ts';
 import { site } from '../lib/site.ts';
 
 interface Props { id: FormId }
@@ -41,7 +41,7 @@ for (const field of form.fields) {
         ...(field.autocomplete && { autocomplete: field.autocomplete as 'email' }),
       };
       return (
-        <div class="field" {...when}>
+        <div class:list={['field', field.width]} {...when}>
           <label for={key(field)}>{field.label} {required}</label>
           {field.hint && <p class="hint">{field.hint}</p>}
           {field.type === 'textarea' ? <textarea {...shared} rows="4" maxlength="5000" /> : <input type={field.type as 'text'} {...shared} maxlength="300" />}
@@ -49,7 +49,15 @@ for (const field of form.fields) {
         </div>
       );
     });
-    return group ? <fieldset class="group"><legend>{group}</legend><div>{inputs}</div></fieldset> : inputs;
+    if (!group) return inputs;
+    const reach = group === REACH.group;
+    return (
+      <fieldset class:list={['group', { reach }]} aria-describedby={reach ? `${id}-reach-hint` : undefined}>
+        <legend>{group}</legend>
+        {reach && <p class="hint" id={`${id}-reach-hint`}>{REACH.hint}</p>}
+        <div>{inputs}</div>
+      </fieldset>
+    );
   })}
   <div class="trap" aria-hidden="true">
     <label>Leave this empty <input type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" /></label>
@@ -61,8 +69,24 @@ for (const field of form.fields) {
   </template>
   <noscript><p>To send this form, please turn on JavaScript, or call {site.phone}.</p></noscript>
 </form>
+{/* Shown when everything is ready to send except an email. It encourages, and never blocks. */}
+<dialog aria-labelledby={`${id}-ask-title`}>
+  <form method="dialog" novalidate>
+    <h3 id={`${id}-ask-title`}>Could we have your email, too?</h3>
+    <p>Thank you, we have your phone number. If we miss each other by phone, an email gives us a second way to get back to you, so you’re much more likely to hear from us.</p>
+    <label for={`${id}-ask-email`}>Email</label>
+    <input id={`${id}-ask-email`} type="email" autocomplete="email" maxlength="300" aria-describedby={`${id}-ask-error`} />
+    <p class="error" id={`${id}-ask-error`} role="alert"></p>
+    <div class="choices">
+      <button class="button" type="submit">Add my email and send</button>
+      <button class="skip-email" type="button">Send without an email</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
+  import { checkSubmission, type FormId } from '../lib/forms.ts';
+
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-form]')) {
     const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
@@ -102,8 +126,40 @@ for (const field of form.fields) {
       first?.focus();
     };
 
-    form.addEventListener('submit', async (event) => {
+    const ask = form.nextElementSibling as HTMLDialogElement;
+    const askEmail = ask.querySelector('input')!;
+    const askError = ask.querySelector<HTMLElement>('.error')!;
+    const email = form.querySelector<HTMLInputElement>('[name=email]')!;
+
+    form.addEventListener('submit', (event) => {
       event.preventDefault();
+      const checked = checkSubmission(form.dataset.form as FormId, collect());
+      showErrors(checked.ok ? {} : checked.errors);
+      if (!checked.ok) return;
+      if (email.value.trim()) send();
+      else ask.showModal();
+    });
+    ask.querySelector('form')!.addEventListener('submit', (event) => {
+      event.preventDefault();
+      email.value = askEmail.value;
+      const checked = checkSubmission(form.dataset.form as FormId, collect());
+      const problem = !askEmail.value.trim() ? 'Please type your email, or choose “Send without an email”.' : !checked.ok && checked.errors.email;
+      askError.textContent = problem || '';
+      askEmail.toggleAttribute('aria-invalid', Boolean(problem));
+      if (problem) {
+        email.value = '';
+        askEmail.focus();
+        return;
+      }
+      ask.close();
+      send();
+    });
+    ask.querySelector('.skip-email')!.addEventListener('click', () => {
+      ask.close();
+      send();
+    });
+
+    const send = async () => {
       if (button.disabled) return;
       button.disabled = true;
       status.replaceChildren();
@@ -130,7 +186,7 @@ for (const field of form.fields) {
       } finally {
         button.disabled = false;
       }
-    });
+    };
   }
 </script>
 
@@ -140,7 +196,14 @@ for (const field of form.fields) {
   legend { padding: 0; }
   .field { margin-bottom: 20px; }
   .field[hidden] { display: none; }
-  .group > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .group > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
+  .group .field { grid-column: span 2; }
+  .group .full { grid-column: 1 / -1; }
+  .group .quarter { grid-column: span 1; }
+  @media (max-width: 767px) {
+    .reach .field:not(.quarter) { grid-column: 1 / -1; }
+    .reach .quarter { grid-column: span 2; }
+  }
   .group label { font-size: var(--small); }
   label { display: block; padding-bottom: 4px; }
   .required, .hint { font-size: var(--small); opacity: 0.7; }
@@ -156,5 +219,13 @@ for (const field of form.fields) {
   .status { margin: 16px 0 0; }
   .trap { position: absolute; left: -999em; }
   button { margin-top: 4px; }
+  dialog { width: min(520px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: 8px; background: var(--white); color: var(--ink); line-height: 1.55; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+  dialog h3 { margin-bottom: 12px; color: var(--teal); font-size: 28px; }
+  dialog input:not([type='checkbox']) { border-color: #7d8f8c; }
+  dialog .error { color: #a32a1c; }
+  .choices { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 20px; }
+  .choices .button { background: var(--teal); color: var(--white); }
+  .skip-email { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
   :global(.thanks) { outline: none; }
 </style>
