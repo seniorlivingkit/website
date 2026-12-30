@@ -12,13 +12,22 @@ import hands from '../assets/images/folded-hands.jpg';
 import phone from '../assets/images/woman-smiling-at-phone.jpg';
 
 const placement = [
-  { title: 'Senior Housing Guidance', body: 'We help you navigate and evaluate options like <strong>assisted living</strong>, <strong>independent living</strong>, <strong>memory care</strong>, and <strong>continuing care</strong> communities.' },
-  { title: 'Community Tours & Personalized Recommendations', body: 'We don’t just hand you a list—we tour with you, ask the right questions, and ensure the communities align with your care needs, values, and budget.' },
+  { title: 'Communities We Help You Explore', body: '<strong>Independent living</strong> for people who want less upkeep and more company. <strong>Assisted living</strong> for a hand with daily routines. <strong>Memory care</strong> for dementia support in a secure setting. <strong>Continuing care</strong> for those who’d like several levels of care on one campus.' },
+  { title: 'How the Search Works', body: 'We listen first, then bring you a short list instead of a long one. We book the tours, come along, and help you compare care, cost and the feel of each place. You make the choice.' },
+  { title: 'Once You’ve Chosen', body: 'We help you keep track of paperwork and dates, and introduce you to movers and downsizing help. After move-in, we check on how you’re settling.' },
 ];
 const consulting = [
-  { title: 'Downsizing & Transition Planning', body: 'We connect you with trusted <strong>senior movers, estate sale professionals, home organizers, and real estate agents</strong>, creating a step-by-step plan for this major life transition.' },
-  { title: 'Healthcare Navigation', body: 'We help you understand and navigate <strong>Medicare, Medicaid, VA benefits, long-term care insurance</strong>, and more—cutting through the confusion with expert insight.' },
-  { title: 'Care Management & Family Support', body: 'We offer compassionate, expert advising on caregiving strategies, community resources, and how to best support your loved one emotionally and practically.' },
+  { title: 'Questions Families Bring Us', body: '“Is Mom still safe at home?” “How do we share this fairly between siblings?” “What should we ask before Dad leaves the hospital?” “Where do we start with forty years of belongings?”' },
+  { title: 'Downsizing & Transition Planning', body: 'We connect you with <strong>senior movers, estate sale professionals, home organizers, and real estate agents</strong>, and turn a big job into a plan you can follow week by week.' },
+  { title: 'Healthcare Navigation', body: 'We explain how <strong>Medicare, Medicaid, VA benefits and long-term care insurance</strong> work in plain language, so you know what to ask and who can help you apply.' },
+  { title: 'Care Management & Family Support', body: 'We help your family agree on who does what, find local support, and adjust the plan when things change.' },
+];
+const questions = [
+  { title: 'What does placement cost my family?', body: 'Nothing, when you choose one of our partner communities. That community pays us, and we tell you so in writing.' },
+  { title: 'Do I have to choose a partner community?', body: 'No. If the right place is outside our network, we can search on your behalf for a flat fee. You’ll know the fee before we begin.' },
+  { title: 'How will I know which kind of care is right?', body: 'Your free consultation is a good first step. If the answer still isn’t clear, a care assessment looks closely at daily life, safety and budget. A community may also do its own evaluation before move-in.' },
+  { title: 'How long will it take?', body: 'That depends on you. Some families need a place soon after a hospital stay, and others start looking a year ahead. Tell us your date, and we’ll plan backward from it.' },
+  { title: 'What if we aren’t ready to move?', body: 'Then let’s not rush it. Consulting gives you time with Kit to talk through staying at home, planning ahead or getting everyone in the family on the same page.' },
 ];
 ---
 <Base
@@ -42,7 +51,7 @@ const consulting = [
       <div class="offer">
         <div class="card">
           <h4>{offers.placement.name} - FREE</h4>
-          <p>If you or your loved one is ready to explore senior living communities, we offer hands-on placement support in our partner communities at <strong>no cost to families</strong>. We're compensated by the partner community you choose, so you can receive expert guidance without the added financial burden. We work primarily in <em>Central Texas - Georgetown, Austin, Roundrock, Cedar Park, Pflugerville, San Antonio</em></p>
+          <p>Tell us about the care you need, the life you enjoy and the budget you have. We’ll introduce you to partner communities that suit all three, and visit them with you. There is <strong>no cost to families</strong>, because the partner community you choose pays us. We work primarily in <em>Central Texas: Georgetown, Austin, Round Rock, Cedar Park, Pflugerville and San Antonio</em></p>
         </div>
         <Accordion items={placement} />
         <a class="button" href="/get-started">Schedule Your Free Consultation</a>
@@ -52,7 +61,7 @@ const consulting = [
       <div class="offer">
         <div class="card">
           <h4>Consulting Services - {offers.consulting.fee}</h4>
-          <p>Not ready to move—or need support beyond placement? We offer <strong>paid consulting services</strong> to guide you through other complex areas of senior care.</p>
+          <p>Big questions often come long before a move. Book <strong>one-on-one time with Kit</strong> to sort through them, whether you need a single conversation or steady help over several months.</p>
         </div>
         <Accordion items={consulting} />
         <p class="unsure"><strong>Not sure which path is right for you?</strong><br />Let’s talk. We’ll help you understand your options and build a plan that works for your family.</p>
@@ -68,7 +77,12 @@ const consulting = [
     <PaidServices slot="fallback" showNursingHomes={false} />
   </PaidServicesLive>
 
-  <section class="section theme-light">
+  <section class="section theme-light questions-answered">
+    <h2>Good Questions, Plain Answers</h2>
+    <Accordion items={questions} />
+  </section>
+
+  <section class="section">
     <div class="grid testimonial">
       <div class="picture"><Photo src={phone} alt="A woman with silver hair smiling at her phone" sizes="(min-width: 768px) 65vw, 90vw" /></div>
       <div class="words">
@@ -100,6 +114,9 @@ const consulting = [
   .offer .button { display: block; width: 379px; max-width: 100%; margin: 26px auto 0; }
   .row-1 .button { margin-top: 132px; }
   .unsure { margin: 73px 0 0; }
+
+  .questions-answered h2 { margin-bottom: 48px; text-align: center; }
+  .questions-answered :global(.accordion) { max-width: 991px; margin: 0 auto; }
 
   .testimonial .picture { --col: 1 / span 17; grid-row: 1; aspect-ratio: 935 / 739; }
   .testimonial .words { --col: 11 / span 14; grid-row: 1; align-self: start; margin-top: 40px; padding: 77px; background: var(--white); position: relative; }
