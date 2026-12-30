@@ -39,11 +39,12 @@ const contact = (inquiry: Inquiry) => [
       <h1>Inquiry report</h1>
       <p>{[`${inquiries.length} ${inquiries.length === 1 ? 'inquiry' : 'inquiries'}`, ...covers].join(' · ')}</p>
       <table>
-        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Status</th><th>Received</th></tr></thead>
+        <thead><tr><th>Name</th><th>Contact</th><th>Status</th><th>Received</th></tr></thead>
         <tbody>
           {inquiries.map((inquiry) => (
             <tr>
-              <td>{nameOf(inquiry)}</td><td>{inquiry.details.phone}</td><td>{inquiry.details.email}</td>
+              <td>{nameOf(inquiry)}</td>
+              <td>{contact(inquiry).filter(([, value]) => value).map(([, value]) => <div>{value}</div>)}</td>
               <td>{inquiry.details.status}</td><td>{showDate(inquiry.receivedAt)}</td>
             </tr>
           ))}

@@ -2,7 +2,10 @@
 
 The source for [www.seniorlivingkit.com](https://www.seniorlivingkit.com), rebuilt from the Squarespace site with [Astro](https://astro.build) for hosting on AWS Amplify (Gen 3).
 
-Every page is static HTML. One server endpoint, `/api/forms`, emails form submissions through Amazon SES.
+The public pages are static HTML. Two parts run on the server:
+
+- `/api/forms` saves form submissions to Amazon DynamoDB and emails them through Amazon SES.
+- `/admin` is where Kit reviews, updates and prints inquiries, and switches parts of the website on or off. It needs a sign-in, through Amazon Cognito.
 
 ## Run it on your computer
 
@@ -10,9 +13,9 @@ Needs Node.js 22 or newer.
 
 ```sh
 npm install
-npm run dev      # http://localhost:4321
+npm run dev      # http://localhost:4321, with made-up inquiries at /admin
 npm run check    # type check
-npm test         # form rules
+npm test         # form and inquiry rules
 npm run build    # production build, written to .amplify/
 ```
 
@@ -23,6 +26,7 @@ npm run build    # production build, written to .amplify/
 | A page's words or pictures | `src/pages/` (for example `about.astro`) |
 | Phone number, social links, menu | `src/lib/site.ts` |
 | Form questions | `src/lib/forms.ts` (the page and the server both use it) |
+| Admin on/off switches | `src/lib/settings.ts` |
 | Colours, type sizes | the top of `src/styles/global.css` |
 | Pictures | `src/assets/images/` (resized and compressed at build time) |
 
@@ -37,30 +41,37 @@ Set these as environment variables in Amplify. For local work, copy `.env.exampl
 | `FORMS_TO` | yes | Address that receives form submissions |
 | `FORMS_FROM` | yes | Address they are sent from, verified in SES |
 | `PUBLIC_CONTACT_EMAIL` | yes | Address shown on the contact page. Without it, the page shows only the phone number |
+| `INQUIRIES_TABLE` | yes | DynamoDB table that holds inquiries and settings |
+| `ADMIN_URL` | yes | The site's address, such as `https://www.seniorlivingkit.com` |
+| `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, `COGNITO_DOMAIN` | yes | The sign-in for `/admin` |
 | `SES_REGION` | no | AWS Region where SES is set up, if not the app's own |
 | `PUBLIC_ADOBE_FONTS_KIT` | no | Adobe Fonts project ID with Adonis and Futura PT. Without it, the site uses the free lookalikes Newsreader and Jost |
 
 Variables that start with `PUBLIC_` are built into the pages, so redeploy after changing one.
 
-Submissions are emailed and not stored anywhere else. If an email cannot be sent, the visitor is told and given the contact details.
+A submission is saved and emailed. If only one of the two works, the visitor still sees "Thank you", and the server log says which one failed. If both fail, the visitor is asked to call or email instead.
+
+Inquiries are personal details about real people. Never put real ones in this repository, which is public.
 
 ## Put it on AWS
 
 1. **Email.** In the Amazon SES console, verify the address (or domain) for `FORMS_FROM`. A new SES account is in the "sandbox" and can only send to verified addresses, so verify `FORMS_TO` too.
-2. **App.** In the [Amplify console](https://console.aws.amazon.com/amplify/), create an app from this GitHub repository, with `main` as the production branch. `amplify.jsonc` holds the build settings. Add the variables above before you deploy. After this, each push to `main` deploys.
-3. **Permission to send.** Create an IAM role that trusts `amplifygen3.amazonaws.com` (action `sts:AssumeRole`) and allows `ses:SendEmail` on the SES identity. Attach it, then deploy again:
+2. **Storage and sign-in.** In the [CloudFormation console](https://console.aws.amazon.com/cloudformation/), create a stack from `infra/inquiries.yaml`, in the Region where the app will run. Enter the email address that will sign in to `/admin`. AWS emails it a temporary password. The stack makes the DynamoDB table, the sign-in and the role the site runs as. Its **Outputs** tab lists the values for the next two steps.
+3. **App.** In the [Amplify console](https://console.aws.amazon.com/amplify/), create an app named `senior-living-kit` from this GitHub repository, with `main` as the production branch. `amplify.jsonc` holds the build settings. Add the variables above before you deploy. After this, each push to `main` deploys.
+4. **Permissions.** Give the app the role from the stack's `RoleArn` output, then deploy again:
    ```sh
-   aws amplifygen3 env edit --env production --role-permissions-mode full \
-     --role-arn arn:aws:iam::<account-id>:role/<role-name>
+   aws amplifygen3 env edit --env production --role-permissions-mode full --role-arn <RoleArn>
    ```
-4. **Test.** On the address Amplify gives you, send each form once and check that the emails arrive. Open a wrong address to check that the "page not found" page shows.
-5. **Domain.** Connect the domain, and add the DNS records it shows at your DNS provider:
+5. **Test.** `/admin` only accepts sign-ins at the address in `ADMIN_URL`. To test before the domain is connected, set the stack's `SiteUrl` and the app's `ADMIN_URL` to the address Amplify gives you, and change both to the real address afterwards. Send each form once, and check that it arrives by email and appears at `/admin`. The first sign-in asks for a new password and an authenticator app. Open a wrong address to check that the "page not found" page shows.
+6. **Domain.** Connect the domain, and add the DNS records it shows at your DNS provider:
    ```sh
    aws amplifygen3 domain add www.seniorlivingkit.com --env production --dns-type manual
    # once that is active:
    aws amplifygen3 domain add seniorlivingkit.com --redirect-to www.seniorlivingkit.com
    ```
    Change only the website records. Leave the MX and TXT records alone, because they run your email.
+
+**To let someone else sign in**, add them to the user pool in the Cognito console. **To undo a mistake** in the inquiries, restore the table to any moment in the last 35 days from its Backups tab in the DynamoDB console.
 
 Keep Squarespace active until the new site has worked on the real domain for a few days. First export any form submissions and contacts, and check whether the domain itself is registered through Squarespace: if it is, keep that registration or transfer it before you cancel.
 

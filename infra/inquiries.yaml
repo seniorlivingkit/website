@@ -108,7 +108,7 @@ Resources:
                 Resource: !Sub arn:${AWS::Partition}:logs:*:${AWS::AccountId}:log-group:/aws/amplifygen3/${AppName}/*
 
 Outputs:
-  # Copy the first five into Amplify as environment variables of the same meaning (see README.md).
+  # Each of the first five is the value of the environment variable named in its description.
   InquiriesTable: { Description: INQUIRIES_TABLE, Value: !Ref Inquiries }
   AdminUrl: { Description: ADMIN_URL, Value: !Ref SiteUrl }
   UserPoolId: { Description: COGNITO_USER_POOL_ID, Value: !Ref Users }
