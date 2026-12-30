@@ -50,7 +50,7 @@ footer{position:absolute;inset:auto 0 0;display:flex;justify-content:space-betwe
 <section class="page">${draft ? '<div class="draft">Draft for review</div>' : ''}
 <div class="top"><div class="brand"><img src="${image('senior-living-kit-badge-gold.png')}" alt="Senior Living Kit"></div><img class="photo" src="${image('couple-on-lakeside-bench.jpg')}" alt=""></div>
 <div class="body"><h1>Services &amp; Fees</h1><p class="lead">Finding the next home is a family decision. Here is how we can help, and what it costs, before you commit to anything.</p>
-<div class="two"><div><h3>${s.placement.name}</h3><p class="price">${s.placement.fee}</p><p>Tell us about the care you need, the life you enjoy and the budget you have. We introduce you to partner communities that suit all three, and visit them with you. The community you choose pays us.</p></div>
+<div class="two"><div><h3>${s.placement.name}</h3><p class="price">${s.placement.fee}</p><p>Tell us about the care you need, the life you enjoy and the budget you have. We introduce you to partner communities that suit all three, schedule your tours, go with you on every one, and create a comparison sheet for you to review. The community you choose pays us.</p></div>
 <div><h3>${s.consulting.name}</h3><p class="price">${s.consulting.fee}</p><p>One-on-one time with Kit for the questions that come before a move: staying safe at home, downsizing, understanding how care is paid for, or helping your family agree on a plan.</p></div></div>
 <div class="know start"><strong>Start with a free consultation.</strong> Call (985) 778-3221 or visit www.seniorlivingkit.com/get-started. We work primarily in Central Texas: Georgetown, Austin, Round Rock, Cedar Park, Pflugerville and San Antonio.</div></div>
 ${foot(1)}</section>

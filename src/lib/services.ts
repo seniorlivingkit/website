@@ -28,8 +28,9 @@ export const independentSearch: PaidService = {
   summary: 'Sometimes the right place isn’t one of our partners. We search communities that don’t pay us, on your behalf.',
   includes: [
     'A shortlist matched to your care needs, location and budget',
-    'A side-by-side comparison of costs and care',
-    'Tours with you, and support through the move',
+    'Tours we schedule for you, and go on with you every time',
+    'A comparison sheet to review after your tours',
+    'Support through the move',
   ],
 };
 
@@ -39,8 +40,9 @@ export const nursingHomeSearch: PaidService = {
   fee: FEE_TO_CONFIRM,
   summary: 'When skilled nursing is the right level of care, we help you compare homes and get ready for admission.',
   includes: [
-    'A comparison of homes that fit your care and payment needs',
-    'Questions to ask, and tours of your top choices',
+    'A shortlist of homes that fit your care and payment needs',
+    'Tours we schedule for you, and go on with you every time',
+    'A comparison sheet to review after your tours',
     'A checklist to keep the paperwork organized',
   ],
 };
