@@ -1,0 +1,106 @@
+---
+import Backdrop from '../components/Backdrop.astro';
+import Closing from '../components/Closing.astro';
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+import hero from '../assets/images/couple-overlooking-sea.jpg';
+import bench from '../assets/images/couple-on-lakeside-bench.jpg';
+import headshot from '../assets/images/kit-headshot-2025.jpg';
+import family1 from '../assets/images/family-photo-1.png';
+import family2 from '../assets/images/family-photo-2.png';
+import family3 from '../assets/images/family-photo-3.png';
+---
+<Base
+  title="Senior Living Kit | About Us & Senior Care Guidance Story — Senior Living Kit"
+  description="Learn about Senior Living Kit’s mission to guide families with assisted living, senior care solutions, and compassionate housing support services."
+  theme="black"
+>
+  <section class="section theme-black banner under-header">
+    <Backdrop src={hero} position="9.9% 38.4%" shade={0.18} />
+    <h2 class="headline">Your life still deserves <span class="scribble">new beginnings.</span></h2>
+  </section>
+
+  <section class="section story">
+    <div class="grid">
+      <div class="picture"><Photo src={bench} alt="An older couple sitting together on a bench by the water" /></div>
+      <div class="words">
+        <h2 class="reveal">Our Story</h2>
+        <p class="large reveal"><em>We know that choosing senior living isn’t just a practical decision—it’s an emotional one. Senior Living Kit was founded to take the stress out of the process, offering expert guidance, a curated network of trusted providers, and heartfelt support.</em></p>
+        <h2 class="reveal">Our Mission</h2>
+        <p class="large tight reveal"><em>To empower seniors and their families with the knowledge and resources they need to make confident, informed decisions about their next chapter.</em></p>
+        <h2 class="reveal">Our Vision</h2>
+        <p class="large tight reveal"><em>A world where aging is met with dignity, clarity, and ease, where families feel supported every step of the way.</em></p>
+      </div>
+      <a class="button" href="/process">Learn more</a>
+    </div>
+  </section>
+
+  <section class="section theme-light founder" id="founder">
+    <div class="grid">
+      <div class="who">
+        <h2>Our Founder</h2>
+        <Photo src={headshot} alt="Kit Baumann" class="headshot" sizes="380px" />
+        <h4><em>Kit Baumann, Founder</em></h4>
+      </div>
+      <div class="bio large reveal">
+        <p><em>Senior Living Kit was born from a lifetime of caregiving and a deep understanding of the challenges families face when navigating senior care.</em></p>
+        <p><em>Growing up in a multigenerational home, I understand the choices adult children have to make while confronted with the care of their elderly loved ones. I can empathize with older adults when they are needing to downsize their home and belongings.</em></p>
+        <p><em>Letting go of "stuff", community and your familiar environment is challenging to say the least. Facing any new chapter of life comes with some anxiety, but I know it is important to think of it as a new beginning and not a loss.</em></p>
+        <p><em>I witnessed firsthand the beauty and struggles of caring for loved ones at home. Later, I spent nearly 14 years in the senior living industry, learning how the right community can transform the quality of life for older adults and their families.</em></p>
+        <p><em>I founded this company to be the guide I wish I’d had—offering hands-on, concierge-style support to families so they never have to make these tough decisions alone.”</em></p>
+      </div>
+    </div>
+    <div class="family">
+      {[family1, family2, family3].map((photo) => <Photo src={photo} alt="An old family snapshot" fit="contain" sizes="305px" />)}
+    </div>
+  </section>
+
+  <Closing>Get started with <em>Senior Living Kit</em>, today.</Closing>
+</Base>
+
+<style>
+  .headline { max-width: 768px; }
+
+  .story .picture { --col: 14 / span 11; aspect-ratio: 601 / 739; }
+  .story .words { --col: 1 / span 11; padding-top: 40px; }
+  .story .large { margin: 34px 0 0; }
+  .story .large + h2 { margin-top: 46px; }
+  .story .large.tight { margin-top: -5px; }
+  .story .large.tight + h2 { margin-top: 59px; }
+  .story .button { --col: 16 / span 6; margin: 90px 0 79px; }
+  @media (min-width: 768px) {
+    .story .grid { grid-template-rows: auto 1fr; }
+    .story .picture { grid-row: 1; }
+    .story .words { grid-row: 1 / span 2; }
+    .story .button { grid-row: 2; align-self: start; }
+  }
+
+  /* The slanted lower edge overlaps the dark band below */
+  .founder { z-index: 1; padding-bottom: 249px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 92.3%); }
+  .founder + :global(.closing) { margin-top: -8vw; padding-top: calc(var(--pad) + 8vw); min-height: calc(66vh + 8vw); }
+  .founder + :global(.closing) :global(h2) { max-width: 1325px; }
+  .who { --col: 1 / span 8; padding-top: 39px; }
+  .who :global(.headshot) { width: 379px; height: auto; aspect-ratio: 1; border-radius: 50%; margin-top: 57px; }
+  .who h4 { width: 379px; max-width: 100%; margin-top: 33px; text-align: center; }
+  .bio { --col: 9 / span 15; }
+  .bio p { margin: 17px 0 0; }
+  .bio p:first-child { margin: 0; }
+  .family { display: flex; justify-content: space-between; gap: 40px; margin: 72px 8.3vw 0 6.4vw; }
+  .family :global(img) { width: 305px; min-width: 0; height: auto; aspect-ratio: 1; }
+
+  @media (max-width: 767px) {
+    .headline { padding-top: 45px; }
+    .grid { gap: 0; }
+    .story .picture { width: 299px; aspect-ratio: 299 / 374; }
+    .story .words { padding-top: 46px; }
+    .story .large, .story .large.tight { margin-top: 14px; }
+    .story .large + h2, .story .large.tight + h2 { margin-top: 22px; }
+    .story .button { justify-self: center; width: 255px; margin: 62px 0 35px; }
+    .founder { padding-bottom: 86px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 98.5%); }
+    .who { padding: 0; }
+    .who :global(.headshot) { width: 234px; margin: 14px auto 0; }
+    .who h4 { width: auto; margin: 11px 0 5px; }
+    .family { flex-direction: column; align-items: center; gap: 11px; margin: 11px 0 0; }
+    .family :global(img) { width: 199px; }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Photo from './Photo.astro';
+import { shortDate } from '../lib/blog.ts';
+interface Props { posts: CollectionEntry<'blog'>[] }
+const { posts } = Astro.props;
+// Two independent columns on wide screens; --order restores date order in one column.
+const columns = [0, 1].map((side) => posts.map((post, order) => ({ post, order })).filter(({ order }) => order % 2 === side));
+---
+<div class="posts">
+  {columns.map((column) => (
+    <div class="column">
+      {column.map(({ post, order }) => (
+        <article style={`--order: ${order}`}>
+          <a href={`/blog/${post.id}`} tabindex="-1" aria-hidden="true"><Photo src={post.data.thumbnail} alt="" sizes="(min-width: 768px) 40vw, 90vw" /></a>
+          <time datetime={post.data.date.toISOString().slice(0, 10)}>{shortDate(post.data.date)}</time>
+          <h2><a href={`/blog/${post.id}`}>{post.data.title}</a></h2>
+          <a class="text-link more" href={`/blog/${post.id}`} aria-label={`Read more: ${post.data.title}`}>Read More</a>
+        </article>
+      ))}
+    </div>
+  ))}
+</div>
+<style>
+  .posts { display: grid; grid-template-columns: 1fr 1fr; gap: 10.4vw; margin-inline: 1.4vw; }
+  .column { display: flex; flex-direction: column; gap: 208px; min-width: 0; }
+  article { text-align: center; order: var(--order); }
+  article :global(img) { height: auto; }
+  time { display: block; margin-top: 19px; font: 400 15.3px/27px 'Pontano Sans', sans-serif; }
+  h2 { --head: var(--teal); margin-top: 14px; padding-inline: 11px; font-size: var(--h3); line-height: 1.3; }
+  h2 a { text-decoration: none; }
+  .more { display: inline-block; margin-top: 10px; font-size: var(--small); }
+  @media (max-width: 767px) {
+    .posts { display: flex; flex-direction: column; gap: 130px; margin: 0; }
+    .column { display: contents; }
+  }
+</style>

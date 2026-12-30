@@ -1,0 +1,24 @@
+---
+import PostList from '../../../components/PostList.astro';
+import Base from '../../../layouts/Base.astro';
+import { getPosts, slugify } from '../../../lib/blog.ts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const tags = [...new Set(posts.flatMap((post) => post.data.tags))];
+  return tags.map((tag) => ({
+    params: { tag: slugify(tag) },
+    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+  }));
+}
+const { tag, posts } = Astro.props;
+---
+<Base title={`${tag} | Senior Living Kit Blog`} description={`Senior Living Kit blog posts about ${tag}.`}>
+  <section class="section blog">
+    <h1 class="visually-hidden">{tag}</h1>
+    <PostList posts={posts} />
+  </section>
+</Base>
+<style>
+  .blog { padding-top: calc(var(--header) + 57px); }
+</style>

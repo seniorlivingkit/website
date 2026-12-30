@@ -1,0 +1,8 @@
+---
+// A photo that fills its section, with an optional tint in the section's colour.
+import { Image } from 'astro:assets';
+interface Props { src: ImageMetadata; position?: string; shade?: number; eager?: boolean }
+const { src, position = '50% 50%', shade = 0, eager = true } = Astro.props;
+---
+<Image src={src} alt="" class="backdrop" widths={[640, 1080, 1600, 2400]} sizes="100vw" quality={75} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} style={`object-position: ${position}`} />
+<div class="shade" style={`opacity: ${shade}`}></div>

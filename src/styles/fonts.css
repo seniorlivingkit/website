@@ -1,0 +1,12 @@
+/* Free stand-ins for the original Adobe typefaces: Newsreader for Adonis, Jost for Futura PT.
+   Jost runs about 11% wider than Futura PT, so size-adjust brings it back to the same width. */
+@font-face { font-family: 'Jost Fitted'; src: url('@fontsource/jost/files/jost-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; size-adjust: 90%; ascent-override: 110%; descent-override: 40%; }
+@font-face { font-family: 'Jost Fitted'; src: url('@fontsource/jost/files/jost-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; size-adjust: 90%; ascent-override: 110%; descent-override: 40%; }
+@font-face { font-family: 'Jost Fitted'; src: url('@fontsource/jost/files/jost-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; size-adjust: 90%; ascent-override: 110%; descent-override: 40%; }
+@font-face { font-family: 'Jost Fitted'; src: url('@fontsource/jost/files/jost-latin-700-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; size-adjust: 90%; ascent-override: 110%; descent-override: 40%; }
+@font-face { font-family: 'Newsreader'; src: url('@fontsource/newsreader/files/newsreader-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('@fontsource/newsreader/files/newsreader-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('@fontsource/newsreader/files/newsreader-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Newsreader'; src: url('@fontsource/newsreader/files/newsreader-latin-700-italic.woff2') format('woff2'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Montserrat'; src: url('@fontsource/montserrat/files/montserrat-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Pontano Sans'; src: url('@fontsource/pontano-sans/files/pontano-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }

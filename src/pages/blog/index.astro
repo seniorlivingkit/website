@@ -1,0 +1,18 @@
+---
+import PostList from '../../components/PostList.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/blog.ts';
+---
+<Base
+  title="Senior Living Kit Blog | Senior Care Tips & Living Guide — Senior Living Kit"
+  description="Read expert articles on senior living, assisted care, memory care, and retirement planning. Senior Living Kit Blog helps families make informed care decisions."
+>
+  <section class="section blog">
+    <h1 class="visually-hidden">Blog</h1>
+    <PostList posts={await getPosts()} />
+  </section>
+</Base>
+<style>
+  .blog { padding-top: calc(var(--header) + 57px); padding-bottom: 58px; }
+  @media (max-width: 767px) { .blog { padding-top: calc(var(--header) + 11px); } }
+</style>

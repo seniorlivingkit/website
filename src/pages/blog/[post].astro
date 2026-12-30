@@ -1,0 +1,71 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts, slugify } from '../../lib/blog.ts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({ params: { post: post.id }, props: { post, newer: posts[i - 1], older: posts[i + 1] } }));
+}
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const { title, seoTitle, description, thumbnail, date, tags } = post.data;
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  datePublished: date.toISOString().slice(0, 10),
+  author: { '@type': 'Person', name: 'Kit Baumann' },
+  publisher: { '@type': 'Organization', name: 'Senior Living Kit' },
+};
+---
+<Base title={seoTitle ?? `${title} — Senior Living Kit`} description={description} image={thumbnail} type="article">
+  <article class="section post">
+    <h1>{title}</h1>
+    <div class="body"><Content /></div>
+    {tags.length > 0 && <p class="tags">{tags.map((tag) => <a href={`/blog/tag/${slugify(tag)}`}>{tag}</a>)}</p>}
+  </article>
+  <nav class="section pager" aria-label="More posts">
+    {newer && <a href={`/blog/${newer.id}`}><svg viewBox="0 0 9 16" aria-hidden="true"><path d="M7.300 14.700 2.500 8l4.800-6.800" /></svg><span><span class="visually-hidden">Newer post:</span> {newer.data.title}</span></a>}
+    {older && <a class="older" href={`/blog/${older.id}`}><span><span class="visually-hidden">Older post:</span> {older.data.title}</span><svg viewBox="0 0 9 16" aria-hidden="true"><path d="m1.700 1.200 4.800 6.800-4.800 6.700" /></svg></a>}
+  </nav>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(article)} />
+</Base>
+<style>
+  .post { --head: var(--teal); padding: calc(var(--header) + 57px) var(--gutter) 140px; }
+  .post > * { width: min(100%, 808px); margin-inline: auto; }
+  .post > h1 { font-size: var(--h2); line-height: 1.3; }
+  @media (min-width: 1000px) { .post > h1 { width: 880px; translate: 36px; } }
+  .body { margin-top: 86px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 40px; font-size: var(--small); }
+  .pager { display: flex; justify-content: space-between; gap: 40px; padding-block: 43px; }
+  .pager a { display: flex; align-items: center; gap: 25px; max-width: 50%; font: 400 var(--h4)/1 var(--serif); text-decoration: none; }
+  .older { margin-left: auto; text-align: right; }
+  .pager svg { flex: none; width: 18px; height: 32px; fill: none; stroke: currentColor; }
+
+  .body :global(:is(h1, h2, h4)) { margin: 34px 0; }
+  .body > :global(:first-child) { margin-top: 0 !important; }
+  .body :global(p) { margin: 17px 0 0; }
+  .body :global(p:first-child) { margin-top: 0; }
+  .body :global(p a), .body :global(li a) { color: var(--teal); }
+  .body :global(ul) { margin: 17px 0; padding-left: 40px; }
+  .body :global(li + li) { margin-top: 17px; }
+  .body :global(.large) { margin-top: 17px; }
+  .body :global(figure) { margin: 34px 0 0; }
+  .body :global(figure + *) { margin-top: 34px; }
+  .body :global(figure img) { width: 100%; }
+  .body :global(.cropped img) { aspect-ratio: var(--ratio); object-fit: cover; }
+  .body :global(figcaption) { padding-top: 17px; }
+  .body :global(.columns) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; }
+  .body :global(.columns > div > :first-child) { margin-top: 0; }
+  .body :global(.gallery) { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 34px; }
+  .body :global(.gallery p) { margin: 0; }
+  .body :global(.gallery img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  @media (max-width: 767px) {
+    .post { padding-bottom: 90px; }
+    .body { margin-top: 40px; }
+    .body :global(.columns) { grid-template-columns: 1fr; }
+    .body :global(.gallery) { grid-template-columns: 1fr 1fr; }
+    .body :global(h1) { font-size: var(--h2); }
+  }
+</style>

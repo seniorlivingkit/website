@@ -1,0 +1,54 @@
+---
+import Backdrop from '../components/Backdrop.astro';
+import Form from '../components/Form.astro';
+import Base from '../layouts/Base.astro';
+import hero from '../assets/images/couple-overlooking-sea.jpg';
+---
+<Base
+  title="Senior Living Kit | Take Senior Living Quiz & Get Guidance — Senior Living Kit"
+  description="Use the Senior Living Kit quiz to explore senior housing options, assisted living services, and memory care support tailored to your family’s needs."
+  theme="light"
+  header="solid"
+>
+  <section class="section theme-black hero">
+    <Backdrop src={hero} />
+    <p><strong>Which Senior Living Solution is Right For You?</strong></p>
+    <h1>SENIOR LIVING QUIZ</h1>
+  </section>
+  <section class="section theme-light questions">
+    <div class="intro large">
+      <p>Navigating senior care can feel overwhelming. Whether you're planning ahead or urgently seeking support, this quiz is designed to help you uncover the best care option based on your family’s unique needs.</p>
+      <p>With just a few quick questions, you’ll get a personalized recommendation—plus next steps and expert resources to help you move forward with confidence.</p>
+    </div>
+    <div class="grid"><div class="quiz"><Form id="quiz" /></div></div>
+    <hr />
+    <div class="grid">
+      <div class="help">
+        <h3><em>Want help understanding your results?</em></h3>
+        <p class="large">Schedule a FREE consultation</p>
+      </div>
+      <div class="consult"><Form id="quiz-consultation" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { --head: var(--mist); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 43.1vw; padding-block: 60px; text-align: center; }
+  .hero h1 { max-width: 657px; margin-top: 30px; }
+  .hero p { margin: 0; }
+  .questions { padding-top: 50px; }
+  .intro { max-width: 1102px; margin: 0 auto 76px; text-align: center; }
+  .intro p { margin: 17px 0 0; }
+  .intro p:first-child { margin: 0; }
+  .quiz { --col: 5 / span 16; }
+  hr { height: 1px; margin: 60px 3.9vw; border: 0; background: var(--ink); }
+  .help { --col: 3 / span 7; }
+  .help h3 { color: var(--teal); }
+  .help p { margin-top: 11px; }
+  .consult { --col: 13 / span 11; }
+  @media (max-width: 767px) {
+    .hero { min-height: 392px; }
+    .questions { padding-top: 11px; }
+    .intro { margin-bottom: 40px; }
+    hr { margin: 40px 0 24px; }
+  }
+</style>
