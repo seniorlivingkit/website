@@ -1,141 +1,52 @@
 ---
-import Accordion from '../components/Accordion.astro';
-import Backdrop from '../components/Backdrop.astro';
-import PaidServices from '../components/PaidServices.astro';
-import PaidServicesLive from '../components/PaidServicesLive.astro';
 import Photo from '../components/Photo.astro';
+import ServiceList from '../components/ServiceList.astro';
+import ServiceListLive from '../components/ServiceListLive.astro';
 import Base from '../layouts/Base.astro';
-import * as offers from '../lib/services.ts';
-import hero from '../assets/images/cozy-blanket-and-mug.jpg';
 import kitchen from '../assets/images/woman-washing-vegetables.jpg';
-import hands from '../assets/images/folded-hands.jpg';
-import phone from '../assets/images/woman-smiling-at-phone.jpg';
-
-const placement = [
-  { title: 'Communities We Help You Explore', body: '<strong>Independent living</strong> for people who want less upkeep and more company. <strong>Assisted living</strong> for a hand with daily routines. <strong>Memory care</strong> for dementia support in a secure setting. <strong>Continuing care</strong> for those who’d like several levels of care on one campus.' },
-  { title: 'How the Search Works', body: 'We listen first, then bring you a short list instead of a long one. We schedule your tours and go with you on every one. Afterward, you get a comparison sheet covering care, cost and the feel of each place. You make the choice.' },
-  { title: 'Once You’ve Chosen', body: 'We help you keep track of paperwork and dates, and introduce you to movers and downsizing help. After move-in, we check on how you’re settling.' },
-];
-const consulting = [
-  { title: 'Questions Families Bring Us', body: '“Is Mom still safe at home?” “How do we share this fairly between siblings?” “What should we ask before Dad leaves the hospital?” “Where do we start with forty years of belongings?”' },
-  { title: 'Downsizing & Transition Planning', body: 'We connect you with <strong>senior movers, estate sale professionals, home organizers, and real estate agents</strong>, and turn a big job into a plan you can follow week by week.' },
-  { title: 'Healthcare Navigation', body: 'We explain how <strong>Medicare, Medicaid, VA benefits and long-term care insurance</strong> work in plain language, so you know what to ask and who can help you apply.' },
-  { title: 'Care Management & Family Support', body: 'We help your family agree on who does what, find local support, and adjust the plan when things change.' },
-];
-const questions = [
-  { title: 'What does placement cost my family?', body: 'Nothing, when you choose one of our partner communities. That community pays us, and we tell you so in writing.' },
-  { title: 'Do I have to choose a partner community?', body: 'No. If the right place is outside our network, we can search on your behalf for a flat fee. You’ll know the fee before we begin.' },
-  { title: 'How will I know which kind of care is right?', body: 'Your free consultation is a good first step. If the answer still isn’t clear, a care assessment looks closely at daily life, safety and budget. A community may also do its own evaluation before move-in.' },
-  { title: 'How long will it take?', body: 'That depends on you. Some families need a place soon after a hospital stay, and others start looking a year ahead. Tell us your date, and we’ll plan backward from it.' },
-  { title: 'What if we aren’t ready to move?', body: 'Then let’s not rush it. Consulting gives you time with Kit to talk through staying at home, planning ahead or getting everyone in the family on the same page.' },
-];
 ---
 <Base
   title="Senior Living Kit | Assisted Living & Care Consulting Services — Senior Living Kit"
   description="Get expert senior care consulting, housing guidance, and placement services. Senior Living Kit helps families find the right senior living solutions easily."
-  theme="light"
+  theme="bright"
 >
-  <section class="section theme-light banner under-header hero">
-    <Backdrop src={hero} position="83.2% 58.4%" shade={0.15} />
-    <h2><em>A Roadmap to Senior Living – Designed for You</em></h2>
-    <h4><em>From housing options to healthcare connections, we provide the resources and support you need.</em></h4>
+  <section class="section theme-bright top">
+    <h1>How We Help</h1>
+    <p class="large">Every family starts with a free consultation.</p>
   </section>
 
-  <section class="section">
-    <div class="intro">
-      <h2>How We Help</h2>
-      <h4><em>At Senior Living Kit, we offer three types of support—<strong>placement services</strong>, <strong>planning and search services</strong> and <strong>consulting services</strong>—to meet you exactly where you are in your journey.</em></h4>
-    </div>
-    <div class="grid row-1">
+  <section class="section offers">
+    <div class="grid">
       <div class="picture"><Photo src={kitchen} alt="An older woman washing vegetables at a kitchen sink" /></div>
-      <div class="offer">
-        <div class="card">
-          <h4>{offers.placement.name} - FREE</h4>
-          <p>Tell us about the care you need, the life you enjoy and the budget you have. We’ll introduce you to partner communities that suit all three, schedule your tours, go with you on every one, and create a comparison sheet for you to review. There is <strong>no cost to families</strong>, because the partner community you choose pays us. We work primarily in <em>Central Texas: Georgetown, Austin, Round Rock, Cedar Park, Pflugerville and San Antonio</em></p>
-        </div>
-        <Accordion items={placement} />
-        <a class="button" href="/get-started">Schedule Your Free Consultation</a>
-      </div>
-    </div>
-    <div class="grid row-2">
-      <div class="offer">
-        <div class="card">
-          <h4>Consulting Services - {offers.consulting.fee}</h4>
-          <p>Big questions often come long before a move. Book <strong>one-on-one time with Kit</strong> to sort through them, whether you need a single conversation or steady help over several months.</p>
-        </div>
-        <Accordion items={consulting} />
-        <p class="unsure"><strong>Not sure which path is right for you?</strong><br />Let’s talk. We’ll help you understand your options and build a plan that works for your family.</p>
-        <a class="button" href="/get-started">Schedule Your Free Consultation</a>
-      </div>
-      <div class="picture"><Photo src={hands} alt="An older person's hands folded over a gingham apron" /></div>
-    </div>
-  </section>
-
-  {/* The rest of the page is static. This part is fetched on each visit, so the nursing home
-      switch takes effect at once. Until it arrives, or if it fails, nursing homes stay hidden. */}
-  <PaidServicesLive server:defer>
-    <PaidServices slot="fallback" showNursingHomes={false} />
-  </PaidServicesLive>
-
-  <section class="section theme-light questions-answered">
-    <h2>Good Questions, Plain Answers</h2>
-    <Accordion items={questions} />
-  </section>
-
-  <section class="section">
-    <div class="grid testimonial">
-      <div class="picture"><Photo src={phone} alt="A woman with silver hair smiling at her phone" sizes="(min-width: 768px) 65vw, 90vw" /></div>
       <div class="words">
-        <h3>“I underestimated how hard it would be adjusting to a new environment, but with Kit’s help, I was able to go in knowing I was supported.”</h3>
-        <p>— OLIVIA R., SENIOR LIVING KIT CLIENT</p>
+        {/* The page is static. The list is fetched on each visit, so the nursing home switch
+            takes effect at once. Until it arrives, or if it fails, nursing homes stay hidden. */}
+        <ServiceListLive server:defer>
+          <ServiceList slot="fallback" showNursingHomes={false} />
+        </ServiceListLive>
+        <p class="note">We tell you in writing who pays us, and you can stop at any time.</p>
+        <div class="buttons">
+          <a class="button" href="/get-started">Book a Free Consultation</a>
+          <a class="pdf" href="/services-and-fees.pdf">Download services &amp; fees (PDF)</a>
+        </div>
       </div>
     </div>
-  </section>
-
-  <section class="section theme-dark banner">
-    <h2 class="questions">Questions before getting started? <a href="/contact">Get in touch.</a></h2>
   </section>
 </Base>
-
 <style>
-  .hero > h2, .hero > h4 { max-width: 880px; }
-  .hero h4 { margin-top: 29px; }
-  .intro { max-width: 991px; margin: 0 auto 82px; text-align: center; }
-  .intro h4 { margin-top: 34px; }
-  .row-1, .row-2 { align-items: start; }
-  .row-1 .picture { --col: 1 / span 12; aspect-ratio: 657 / 897; }
-  .row-1 .offer { --col: 14 / span 9; }
-  .row-2 { margin-top: 90px; }
-  .row-2 .offer { --col: 2 / span 9; }
-  .row-2 .picture { --col: 13 / span 12; aspect-ratio: 657 / 976; }
-  .card { margin-bottom: 52px; padding: 100px 29px 78px; background: var(--mist); text-align: center; }
-  .row-1 .card { margin-bottom: 88px; padding-bottom: 29px; }
-  .card p { margin-top: 34px; }
-  .offer .button { display: block; width: 379px; max-width: 100%; margin: 26px auto 0; }
-  .row-1 .button { margin-top: 132px; }
-  .unsure { margin: 73px 0 0; }
-
-  .questions-answered h2 { margin-bottom: 48px; text-align: center; }
-  .questions-answered :global(.accordion) { max-width: 991px; margin: 0 auto; }
-
-  .testimonial .picture { --col: 1 / span 17; grid-row: 1; aspect-ratio: 935 / 739; }
-  .testimonial .words { --col: 11 / span 14; grid-row: 1; align-self: start; margin-top: 40px; padding: 77px; background: var(--white); position: relative; }
-  .testimonial p { margin-top: 34px; }
-  .questions { max-width: 991px; }
-  .questions a { color: var(--mist); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-
+  .top { padding-block: calc(var(--header) + 4px) 34px; text-align: center; }
+  h1 { font-size: var(--h2); }
+  .top p { margin: 6px 0 0; }
+  .offers { padding-block: 44px 60px; }
+  .picture { --col: 1 / span 9; }
+  .words { --col: 11 / span 14; }
+  .note { margin: 18px 0 0; font-size: var(--small); }
+  .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 20px; }
+  .pdf { text-underline-offset: 0.2em; }
   @media (max-width: 767px) {
-    .hero h4 { margin-top: 11px; }
-    .intro { margin-bottom: 11px; }
-    .intro h4 { margin-top: 11px; }
-    .grid { row-gap: 11px; }
-    .row-1 .picture { aspect-ratio: 343 / 409; }
-    .row-2 { margin-top: 40px; }
-    .row-2 .picture { aspect-ratio: 343 / 199; }
-    .card, .row-1 .card { margin-bottom: 11px; padding: 58px 23px 50px; }
-    .row-1 .button { margin-top: 40px; }
-    .unsure { margin-top: 24px; }
-    .testimonial .picture { grid-row: auto; aspect-ratio: 343 / 304; }
-    .testimonial .words { grid-row: auto; margin: -110px 23px 0 40px; padding: 34px 26px; }
+    .top { padding-bottom: 24px; }
+    .offers { padding-block: 24px 40px; }
+    .picture { display: none; }
+    .buttons { flex-direction: column; }
   }
 </style>

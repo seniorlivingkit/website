@@ -1,9 +1,9 @@
 ---
 // Rendered on the server for each visit (see services.astro).
 import { readSettings } from '../lib/settings.ts';
-import PaidServices from './PaidServices.astro';
+import ServiceList from './ServiceList.astro';
 
 const { showNursingHomes } = await readSettings();
 Astro.response.headers.set('Cache-Control', 'no-store');
 ---
-<PaidServices showNursingHomes={showNursingHomes} />
+<ServiceList showNursingHomes={showNursingHomes} />

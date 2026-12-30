@@ -1,0 +1,27 @@
+---
+import * as offers from '../lib/services.ts';
+
+interface Props { showNursingHomes: boolean }
+const list = [offers.placement, offers.consulting, offers.careAssessment, offers.independentSearch, ...(Astro.props.showNursingHomes ? [offers.nursingHomeSearch] : [])];
+---
+<ul>
+  {list.map(({ name, fee, short }) => (
+    <li>
+      <h3>{name}</h3>
+      <strong>{fee}</strong>
+      <p>{short}</p>
+    </li>
+  ))}
+</ul>
+<style>
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 24px; padding: 18px 0; border-bottom: 1px solid #b9c8c5; }
+  li:first-child { padding-top: 0; }
+  h3 { font-size: 26px; line-height: 1.2; }
+  strong { color: var(--teal); font-size: 18px; font-weight: 600; }
+  p { grid-column: 1 / -1; margin: 0; line-height: 1.5; }
+  @media (max-width: 767px) {
+    li { grid-template-columns: 1fr; gap: 2px; padding: 16px 0; }
+    h3 { font-size: 24px; }
+  }
+</style>
