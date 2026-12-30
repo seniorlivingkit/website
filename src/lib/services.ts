@@ -1,5 +1,5 @@
 // The two services and their fees, shown on the Services page. The summary and what is
-// included for each part of consulting are for the PDF that is still being drafted.
+// included for each part of consulting are in the PDF, which guide/make.mjs makes from this file.
 
 export const firstCall = 'Your first phone call is always free.';
 
