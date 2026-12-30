@@ -248,12 +248,11 @@ for (const field of form.fields) {
   .hint { margin: 0 0 8px; }
   input:not([type='checkbox'], [type='radio']), textarea { display: block; width: 100%; min-height: 42px; padding: 5px 10px; border: 1px solid transparent; border-radius: 0; background: rgb(255 255 255 / 0.78); color: #000; font: inherit; line-height: 1.4; }
   textarea { min-height: 100px; resize: vertical; }
-  /* Each choice is a box like the text fields, so it reads as something to fill in. */
-  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin-top: 6px; }
-  .option { display: flex; align-items: center; gap: 14px; min-height: 54px; padding: 10px 16px; background: rgb(255 255 255 / 0.78); color: #000; font-size: var(--base); line-height: 1.35; cursor: pointer; }
-  .option:hover { background: rgb(255 255 255 / 0.9); }
-  .option:has(:checked) { background: var(--white); font-weight: 500; }
-  .option:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+  /* The choices sit in one white panel, so they read as part of the form. */
+  .options { margin-top: 6px; padding: 14px 20px; background: var(--white); }
+  .option { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 4px 0; color: #000; font-size: var(--base); line-height: 1.35; cursor: pointer; }
+  .option:has(:checked) { font-weight: 500; }
+  .option:has(:focus-visible) { outline: 2px solid var(--teal); outline-offset: 2px; }
   .option input { appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--ink); border-radius: 4px; background: var(--white) center / 18px no-repeat; outline: none; cursor: inherit; }
   .option input[type='radio'] { border-radius: 50%; }
   .option input:checked { border-color: var(--teal); background-color: var(--teal); }
