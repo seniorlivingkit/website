@@ -92,7 +92,7 @@ const posts = (await getPosts()).slice(0, 4);
       {posts.map((post) => (
         <li>
           <a href={`/blog/${post.id}`}>
-            <span class="thumb"><Photo src={post.data.thumbnail} alt="" sizes="(min-width: 768px) 20vw, 90vw" /></span>
+            <span class="thumb"><Photo src={post.data.thumbnail} alt="" fit="contain" sizes="(min-width: 768px) 20vw, 90vw" /></span>
             {post.data.title}
           </a>
         </li>
@@ -138,7 +138,7 @@ const posts = (await getPosts()).slice(0, 4);
   .posts h2 { text-align: center; }
   .posts ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4.2vw; margin: 74px 3.9vw 0; padding: 0; list-style: none; }
   .posts a { display: block; font-size: 30px; line-height: 1.2; text-align: center; text-decoration: none; }
-  .thumb { display: block; aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 15px; }
+  .thumb { display: block; aspect-ratio: 1; background: var(--mist); margin-bottom: 15px; }
 
   @media (min-width: 768px) {
     .option > * { grid-row: 1; }
