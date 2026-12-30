@@ -1,0 +1,23 @@
+---
+import Form from '../components/Form.astro';
+import Base from '../layouts/Base.astro';
+---
+<Base
+  title="Senior Living Kit | Get Started With Free Consultation Help — Senior Living Kit"
+  description="Start your senior living journey with expert guidance, assisted living options, and memory care support from Senior Living Kit for informed family decisions."
+  theme="bright"
+>
+  <section class="section theme-bright start">
+    <div class="intro center">
+      <h2>Get started</h2>
+      <p class="large">Book a free consultation with Kit to see how we can help</p>
+    </div>
+    <div class="grid"><div class="form"><Form id="get-started" /></div></div>
+  </section>
+</Base>
+<style>
+  .start { padding-top: calc(var(--header) + 47px); }
+  .intro { margin-bottom: 40px; }
+  .intro p { margin-top: 34px; }
+  .form { --col: 5 / span 16; }
+</style>

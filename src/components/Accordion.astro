@@ -1,0 +1,22 @@
+---
+interface Props { items: { title: string; body: string }[] }
+---
+<div class="accordion">
+  {Astro.props.items.map(({ title, body }) => (
+    <details>
+      <summary>{title}<span aria-hidden="true"></span></summary>
+      <p set:html={body} />
+    </details>
+  ))}
+</div>
+<style>
+  .accordion { border-bottom: 1px solid; }
+  details { border-top: 1px solid; }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 29px 0; font: 400 var(--h4)/1.27 var(--serif); list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  span { position: relative; flex: none; width: 14px; height: 14px; }
+  span::before, span::after { content: ''; position: absolute; inset: 6.5px 0 auto; height: 1px; background: currentColor; transition: transform 0.2s; }
+  span::after { transform: rotate(90deg); }
+  details[open] span::after { transform: none; }
+  p { margin: 0; padding-bottom: 30px; }
+</style>

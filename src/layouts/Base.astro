@@ -1,0 +1,187 @@
+---
+import '../styles/global.css';
+import { getImage, Image } from 'astro:assets';
+import logo from '../assets/images/senior-living-kit-wordmark-light.png';
+import Social from '../components/Social.astro';
+import { nav, site, type Theme } from '../lib/site.ts';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Colour theme of the first section, which the header sits on. */
+  theme?: Theme;
+  /** 'overlay' floats over the first section. 'solid' takes its own space above it. */
+  header?: 'overlay' | 'solid';
+  image?: ImageMetadata;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const { title, description, theme = 'white', header = 'overlay', image, type = 'website', noindex } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/';
+const canonical = new URL(path, site.url).href;
+const share = new URL((await getImage({ src: image ?? logo, width: 1200, format: image ? 'jpg' : 'png' })).src, site.url).href;
+const adobeKit = import.meta.env.PUBLIC_ADOBE_FONTS_KIT;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.legalName,
+  url: site.url,
+  telephone: site.phone,
+  email: site.email || undefined,
+  address: { '@type': 'PostalAddress', addressLocality: 'Austin', addressRegion: 'TX', addressCountry: 'US' },
+  image: share,
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '09:00',
+    closes: '17:00',
+  },
+  sameAs: [site.instagram, site.facebook],
+};
+---
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={share} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="google-site-verification" content="Oc8Pje1rVwP8gSlRc8k43_6y3j4Bpx5EQxOcGUGcjUM" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {adobeKit && <link rel="stylesheet" href={`https://use.typekit.net/${adobeKit}.css`} />}
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(business)} />
+  </head>
+  <body>
+    <a class="skip button" href="#page">Skip to Content</a>
+    <header class:list={['header', `header-${header}`, 'section', `theme-${theme}`]}>
+      <a class="logo" href="/"><Image src={logo} alt={site.name} width={608} loading="eager" /></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="visually-hidden">Menu</span><i></i><i></i></button>
+      <div class="menu" id="menu">
+        <nav aria-label="Main">
+          {nav.map(({ href, label }) => (
+            <a href={href} aria-current={path === href ? 'page' : path.startsWith(href + '/') ? 'true' : undefined}>{label}</a>
+          ))}
+        </nav>
+        <a class="button cta" href="/get-started">get started</a>
+      </div>
+    </header>
+    <main id="page"><slot /></main>
+    <footer class="section footer">
+      <div class="grid">
+        <div class="stay">
+          <p class="large">Stay in touch.</p>
+          <p>© Senior Living Kit 2025</p>
+        </div>
+        <div class="questions">
+          <div>
+            <p class="large">Questions?</p>
+            <p><a class="text-link" href="/contact">Contact us</a></p>
+          </div>
+          <Social />
+        </div>
+        <ul class="links links-a">
+          <li><a class="text-link" href="/about">About</a></li>
+          <li><a class="text-link" href="/services">Services</a></li>
+          <li><a class="text-link" href="/about#founder">Team</a></li>
+        </ul>
+        <ul class="links links-b">
+          <li><a class="text-link" href="/blog">Blog</a></li>
+          <li><a class="text-link" href="/get-started">Get Started</a></li>
+        </ul>
+      </div>
+    </footer>
+    <script>
+      const burger = document.querySelector<HTMLButtonElement>('.burger')!;
+      const isOpen = () => burger.getAttribute('aria-expanded') === 'true';
+      const toggle = (open: boolean) => {
+        burger.setAttribute('aria-expanded', String(open));
+        document.documentElement.classList.toggle('menu-open', open);
+      };
+      burger.addEventListener('click', () => toggle(!isOpen()));
+      addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isOpen()) {
+          toggle(false);
+          burger.focus();
+        }
+      });
+      matchMedia('(min-width: 768px)').addEventListener('change', () => toggle(false));
+
+      const items = document.querySelectorAll('main .reveal');
+      if (items.length && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('reveals');
+        const seen = new IntersectionObserver((entries) => {
+          for (const entry of entries)
+            if (entry.isIntersecting) {
+              entry.target.classList.add('shown');
+              seen.unobserve(entry.target);
+            }
+        });
+        items.forEach((item) => seen.observe(item));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .header { display: flex; align-items: center; min-height: var(--header); padding-block: 0; z-index: 10; }
+  .header-overlay { position: absolute; inset: 0 0 auto; background: none; }
+  .logo { flex: none; position: relative; z-index: 2; }
+  .logo img { width: 304px; }
+  .menu { flex: 1; display: flex; align-items: center; justify-content: space-between; margin-left: 31px; }
+  nav { display: flex; flex-wrap: wrap; column-gap: 34px; }
+  nav a { text-decoration: none; padding-block: 2px; border-bottom: 1px solid transparent; }
+  nav a[aria-current] { border-color: currentColor; }
+  .cta { padding: 21px 36px; font: 400 15.3px/19px 'Pontano Sans', sans-serif; letter-spacing: 0.1em; text-transform: uppercase; }
+  .burger { display: none; }
+
+  @media (min-width: 768px) and (max-width: 1100px) {
+    .logo img { width: 230px; }
+    nav { column-gap: 22px; }
+    .cta { padding-inline: 24px; }
+  }
+  @media (max-width: 767px) {
+    .header { justify-content: space-between; }
+    .logo img { width: 134px; }
+    .burger { display: grid; gap: 9px; width: 44px; height: 44px; margin-right: -7px; padding: 0 5px; place-content: center stretch; background: none; border: 0; color: inherit; position: relative; z-index: 2; cursor: pointer; }
+    .burger i { height: 1px; background: currentColor; transition: transform 0.2s; }
+    .burger[aria-expanded='true'] i:nth-of-type(1) { transform: translateY(5px) rotate(45deg); }
+    .burger[aria-expanded='true'] i:nth-of-type(2) { transform: translateY(-5px) rotate(-45deg); }
+    .menu { position: fixed; inset: 0; margin: 0; padding: 120px 6vw 40px; flex-direction: column; background: var(--bg); visibility: hidden; opacity: 0; transition: opacity 0.2s, visibility 0.2s; overflow-y: auto; }
+    :global(.menu-open) .menu { visibility: visible; opacity: 1; }
+    :global(.menu-open) { overflow: hidden; }
+    :global(.menu-open) .header { position: fixed; inset: 0 0 auto; }
+    nav { flex-direction: column; align-items: center; gap: 24px; font-size: 33px; line-height: 1; }
+    nav a { padding-block: 4px; }
+    .cta { font-size: 19.2px; padding: 27px 45px; }
+  }
+
+  .footer { padding-block: 55px 80px; }
+  .footer p { margin: 0; }
+  .footer .large + p { margin-top: 17px; }
+  .questions :global(.social) { margin-top: 24px; }
+  .links { margin: 0; padding: 0; list-style: none; font-size: var(--small); }
+  .links li + li { margin-top: 17px; }
+  .stay { --col: 1 / span 8; }
+  .questions { --col: 9 / span 8; }
+  .links-a { --col: 17 / span 4; }
+  .links-b { --col: 21 / span 4; }
+  @media (max-width: 767px) {
+    .footer { padding-block: 27px 80px; }
+    .footer .grid { grid-template-columns: 1fr 1fr; row-gap: 58px; }
+    .stay, .questions { grid-column: 1 / -1; }
+    .stay { margin-bottom: 35px; }
+    .questions { display: grid; grid-template-columns: subgrid; }
+    .questions :global(.social) { margin-top: 0; }
+  }
+</style>

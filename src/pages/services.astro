@@ -1,0 +1,115 @@
+---
+import Accordion from '../components/Accordion.astro';
+import Backdrop from '../components/Backdrop.astro';
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+import hero from '../assets/images/cozy-blanket-and-mug.jpg';
+import kitchen from '../assets/images/woman-washing-vegetables.jpg';
+import hands from '../assets/images/folded-hands.jpg';
+import phone from '../assets/images/woman-smiling-at-phone.jpg';
+
+const placement = [
+  { title: 'Senior Housing Guidance', body: 'We help you navigate and evaluate options like <strong>assisted living</strong>, <strong>independent living</strong>, <strong>memory care</strong>, and <strong>continuing care</strong> communities.' },
+  { title: 'Community Tours & Personalized Recommendations', body: 'We don’t just hand you a list—we tour with you, ask the right questions, and ensure the communities align with your care needs, values, and budget.' },
+];
+const consulting = [
+  { title: 'Downsizing & Transition Planning', body: 'We connect you with trusted <strong>senior movers, estate sale professionals, home organizers, and real estate agents</strong>, creating a step-by-step plan for this major life transition.' },
+  { title: 'Healthcare Navigation', body: 'We help you understand and navigate <strong>Medicare, Medicaid, VA benefits, long-term care insurance</strong>, and more—cutting through the confusion with expert insight.' },
+  { title: 'Care Management & Family Support', body: 'We offer compassionate, expert advising on caregiving strategies, community resources, and how to best support your loved one emotionally and practically.' },
+];
+---
+<Base
+  title="Senior Living Kit | Assisted Living & Care Consulting Services — Senior Living Kit"
+  description="Get expert senior care consulting, housing guidance, and placement services. Senior Living Kit helps families find the right senior living solutions easily."
+  theme="light"
+>
+  <section class="section theme-light banner under-header hero">
+    <Backdrop src={hero} position="83.2% 58.4%" shade={0.15} />
+    <h2><em>A Roadmap to Senior Living – Designed for You</em></h2>
+    <h4><em>From housing options to healthcare connections, we provide the resources and support you need.</em></h4>
+  </section>
+
+  <section class="section">
+    <div class="intro">
+      <h2>How We Help</h2>
+      <h4><em>At Senior Living Kit, we offer two distinct types of support—<strong>placement services</strong> and <strong>consulting services</strong>—to meet you exactly where you are in your journey.</em></h4>
+    </div>
+    <div class="grid row-1">
+      <div class="picture"><Photo src={kitchen} alt="An older woman washing vegetables at a kitchen sink" /></div>
+      <div class="offer">
+        <div class="card">
+          <h4>Placement Services - FREE</h4>
+          <p>If you or your loved one is ready to explore senior living communities, we offer hands-on placement support at <strong>no cost to families</strong>. We're compensated by the community you choose, so you can receive expert guidance without the added financial burden. We work primarily in <em>Central Texas - Georgetown, Austin, Roundrock, Cedar Park, Pflugerville, San Antonio</em></p>
+        </div>
+        <Accordion items={placement} />
+        <a class="button" href="/get-started">Schedule Your Free Consultation</a>
+      </div>
+    </div>
+    <div class="grid row-2">
+      <div class="offer">
+        <div class="card">
+          <h4>Consulting Services - $150/hour</h4>
+          <p>Not ready to move—or need support beyond placement? We offer <strong>paid consulting services</strong> to guide you through other complex areas of senior care.</p>
+        </div>
+        <Accordion items={consulting} />
+        <p class="unsure"><strong>Not sure which path is right for you?</strong><br />Let’s talk. We’ll help you understand your options and build a plan that works for your family.</p>
+        <a class="button" href="/get-started">Schedule Your Free Consultation</a>
+      </div>
+      <div class="picture"><Photo src={hands} alt="An older person's hands folded over a gingham apron" /></div>
+    </div>
+  </section>
+
+  <section class="section theme-light">
+    <div class="grid testimonial">
+      <div class="picture"><Photo src={phone} alt="A woman with silver hair smiling at her phone" sizes="(min-width: 768px) 65vw, 90vw" /></div>
+      <div class="words">
+        <h3>“I underestimated how hard it would be adjusting to a new environment, but with Kit’s help, I was able to go in knowing I was supported.”</h3>
+        <p>— OLIVIA R., SENIOR LIVING KIT CLIENT</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-dark banner">
+    <h2 class="questions">Questions before getting started? <a href="/contact">Get in touch.</a></h2>
+  </section>
+</Base>
+
+<style>
+  .hero > h2, .hero > h4 { max-width: 880px; }
+  .hero h4 { margin-top: 29px; }
+  .intro { max-width: 991px; margin: 0 auto 82px; text-align: center; }
+  .intro h4 { margin-top: 34px; }
+  .row-1, .row-2 { align-items: start; }
+  .row-1 .picture { --col: 1 / span 12; aspect-ratio: 657 / 897; }
+  .row-1 .offer { --col: 14 / span 9; }
+  .row-2 { margin-top: 90px; }
+  .row-2 .offer { --col: 2 / span 9; }
+  .row-2 .picture { --col: 13 / span 12; aspect-ratio: 657 / 976; }
+  .card { margin-bottom: 52px; padding: 100px 29px 78px; background: var(--mist); text-align: center; }
+  .row-1 .card { margin-bottom: 88px; padding-bottom: 29px; }
+  .card p { margin-top: 34px; }
+  .offer .button { display: block; width: 379px; max-width: 100%; margin: 26px auto 0; }
+  .row-1 .button { margin-top: 132px; }
+  .unsure { margin: 73px 0 0; }
+
+  .testimonial .picture { --col: 1 / span 17; grid-row: 1; aspect-ratio: 935 / 739; }
+  .testimonial .words { --col: 11 / span 14; grid-row: 1; align-self: start; margin-top: 40px; padding: 77px; background: var(--white); position: relative; }
+  .testimonial p { margin-top: 34px; }
+  .questions { max-width: 991px; }
+  .questions a { color: var(--mist); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+
+  @media (max-width: 767px) {
+    .hero h4 { margin-top: 11px; }
+    .intro { margin-bottom: 11px; }
+    .intro h4 { margin-top: 11px; }
+    .grid { row-gap: 11px; }
+    .row-1 .picture { aspect-ratio: 343 / 409; }
+    .row-2 { margin-top: 40px; }
+    .row-2 .picture { aspect-ratio: 343 / 199; }
+    .card, .row-1 .card { margin-bottom: 11px; padding: 58px 23px 50px; }
+    .row-1 .button { margin-top: 40px; }
+    .unsure { margin-top: 24px; }
+    .testimonial .picture { grid-row: auto; aspect-ratio: 343 / 304; }
+    .testimonial .words { grid-row: auto; margin: -110px 23px 0 40px; padding: 34px 26px; }
+  }
+</style>

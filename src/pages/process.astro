@@ -1,0 +1,52 @@
+---
+import Backdrop from '../components/Backdrop.astro';
+import Closing from '../components/Closing.astro';
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+import hero from '../assets/images/hands-holding-flowers.jpg';
+import connect from '../assets/images/step-1-connect.png';
+import explore from '../assets/images/step-2-explore.jpg';
+import guidance from '../assets/images/step-3-guidance.png';
+import transition from '../assets/images/step-4-transition.png';
+
+const steps = [
+  { image: connect, alt: 'Two women looking at a phone together on a park bench', title: 'Step 1: Connect', body: 'Schedule a <strong>free consultation</strong> where we learn about your needs, preferences, and concerns.' },
+  { image: explore, alt: 'People going over a list together at a table', title: 'Step 2: Explore Your Options', body: 'We present a curated list of personalized recommendations for senior housing, healthcare, and support services.' },
+  { image: guidance, alt: 'A woman walking arm in arm with an older man', title: 'Step 3: Get Expert Guidance', body: 'We walk you through pricing, tours, paperwork, and any questions you have along the way.' },
+  { image: transition, alt: 'Older adults laughing together in a living room', title: 'Step 4: Transition with Confidence', body: 'Whether moving into a new community or arranging in-home care, we ensure a smooth transition.' },
+];
+---
+<Base
+  title="Senior Living Kit | Step-by-Step Senior Care Process Guide — Senior Living Kit"
+  description="Senior Living Kit offers a clear process for exploring senior living options, assisted care, and smooth transition support for seniors and families."
+  theme="black"
+>
+  <section class="section theme-black banner under-header hero">
+    <Backdrop src={hero} shade={0.2} />
+    <h2><em>How It Works</em></h2>
+    <h4><em>Your Stress-Free Senior Living Plan: We make the journey simple and seamless, every step of the way.</em></h4>
+  </section>
+
+  <section class="section">
+    <ol>
+      {steps.map(({ image, alt, title, body }) => (
+        <li class="reveal">
+          <Photo src={image} {alt} sizes="(min-width: 768px) 260px, 70vw" />
+          <h3>{title}</h3>
+          <p set:html={body} />
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <Closing>Get started with <span class="scribble">Senior Living Kit,</span> today.</Closing>
+</Base>
+
+<style>
+  .hero h4 { max-width: 768px; margin-top: 35px; }
+  ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  li { padding: 10%; background: var(--mist); text-align: center; }
+  li :global(img) { height: auto; aspect-ratio: 1; border-radius: 50%; }
+  h3 { margin-top: 25px; font-size: calc(var(--base) + 0.2 * var(--step)); line-height: 1.232; }
+  li p { margin: 25px 0; font-size: var(--small); }
+</style>

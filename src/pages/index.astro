@@ -1,0 +1,165 @@
+---
+import { Image } from 'astro:assets';
+import Backdrop from '../components/Backdrop.astro';
+import Closing from '../components/Closing.astro';
+import Photo from '../components/Photo.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/blog.ts';
+import hero from '../assets/images/couple-on-lakeside-bench.jpg';
+import paper from '../assets/images/speckled-paper-texture.jpg';
+import badge from '../assets/images/senior-living-kit-badge-green.png';
+import walking from '../assets/images/couple-walking-garden-path.jpg';
+import relaxing from '../assets/images/woman-relaxing-with-coffee.jpg';
+import armchair from '../assets/images/icon-armchair.png';
+import jar from '../assets/images/icon-medicine-jar.png';
+import target from '../assets/images/icon-target.png';
+import pins from '../assets/images/icon-pins.png';
+
+const services = [
+  { icon: armchair, title: 'Senior Housing Guidance' },
+  { icon: jar, title: 'Healthcare Navigation' },
+  { icon: target, title: 'Personalized Consultations' },
+  { icon: pins, title: 'Downsizing Support' },
+];
+const posts = (await getPosts()).slice(0, 4);
+---
+<Base
+  title="Senior Living Advisor | Cedar Park & Austin, TX"
+  description="Free senior living placement guidance in Cedar Park and Austin, TX. Senior Living Kit helps families find assisted living, memory care and independent living."
+  theme="black"
+>
+  <section class="section theme-black hero">
+    <Backdrop src={hero} shade={0.4} />
+    <h1>Guiding You Home.</h1>
+    <p class="large"><em>Your Trusted Senior Living Advisor in Austin &amp; Cedar Park, TX</em></p>
+    <p class="lead">Personalized guidance to help you and your loved ones find the right independent living, assisted living or memory support community.</p>
+    <a class="button" href="/get-started">Find your Best Senior Living Options →</a>
+  </section>
+
+  <section class="section theme-light approach">
+    <Backdrop src={paper} shade={0.42} eager={false} />
+    <div class="grid">
+      <h2 class="reveal">Our approach</h2>
+      <p class="large reveal">
+        At Senior Living Kit, we take the guesswork out of senior care. Whether you're exploring options for yourself or a loved one, we provide <strong class="highlight">expert guidance, personalized recommendations,</strong> and a <strong class="highlight">seamless path forward</strong>. We work in Central Texas and Nationwide with a network of Certified Senior Advisors and members of National Placement and Referral Alliance.
+      </p>
+      <a class="button" href="/about">Learn more</a>
+      <Image src={badge} alt="Senior Living Kit badge" width={240} class="badge" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="grid different">
+      <div class="picture"><Photo src={walking} alt="An older couple walking hand in hand along a garden path" /></div>
+      <div class="words reveal">
+        <h2>What makes us different?</h2>
+        <p class="large">
+          ✔ <strong>Decades of Expertise</strong> – We’ve done the research so you don’t have to.<br />
+          ✔ <strong>Compassionate Support</strong> – Like a trusted family member, we’re here to help.<br />
+          ✔ <strong>A Complete Kit of Resources</strong> – From housing to healthcare, we connect you with everything you need to make your choice easier.
+        </p>
+        <a class="button" href="/get-started">Start your journey today</a>
+      </div>
+    </div>
+    <div class="grid option">
+      <div class="picture"><Photo src={relaxing} alt="A woman relaxing outdoors with a cup of coffee" position="61.2% 45.6%" sizes="(min-width: 768px) 58vw, 90vw" /></div>
+      <div class="words reveal">
+        <h2>Which Senior Living Option Is Right for You?</h2>
+        <p class="large">Finding the right senior living solution can feel overwhelming. With so many options—assisted living, memory care, independent living, home health services—where do you even begin?&nbsp; Take our simple quiz to find out</p>
+        <a class="button" href="/senior-living-quiz">Take the quiz</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section theme-dark services">
+    <h2>Our services</h2>
+    <ul>
+      {services.map(({ icon, title }) => (
+        <li><Image src={icon} alt="" width={560} /><h3>{title}</h3></li>
+      ))}
+    </ul>
+    <a class="button" href="/services">Learn More</a>
+  </section>
+
+  <section class="section theme-light banner quote">
+    <h3 class="reveal">“Senior Living Kit helped me find the perfect place for my mom that she connected with, whose services aligned with her needs, and even helped find a packing service for her. Senior Living Kit helped me check off all the boxes.”</h3>
+    <p>— ANNA L., SENIOR LIVING KIT CLIENT</p>
+  </section>
+
+  <section class="section posts">
+    <h2>Our blog</h2>
+    <ul>
+      {posts.map((post) => (
+        <li>
+          <a href={`/blog/${post.id}`}>
+            <span class="thumb"><Photo src={post.data.thumbnail} alt="" sizes="(min-width: 768px) 20vw, 90vw" /></span>
+            {post.data.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Closing>Get your Senior Living Kit, today.</Closing>
+</Base>
+
+<style>
+  .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; padding-block: calc(var(--header) + var(--pad)) 57px; }
+  .hero p { max-width: 880px; margin: 5px 0 0; }
+  .hero .lead { margin-top: 0; }
+  .hero .button { margin-top: 12px; }
+
+  .approach { text-align: center; }
+  .approach h2, .approach .large { --col: 4 / span 18; }
+  .approach .large { margin: 32px 0 0; }
+  .approach .button { --col: 10 / span 6; margin-top: 93px; align-self: start; }
+  .approach .badge { --col: 21 / span 4; width: 120px; margin: 14px auto -9px 25px; }
+
+  .different .picture { --col: 1 / span 11; aspect-ratio: 601 / 660; }
+  .different .words { --col: 14 / span 11; }
+  .option { margin-top: 17.2vw; }
+  .option .picture { --col: 11 / span 14; aspect-ratio: 826 / 633; margin-right: calc(-1 * var(--gutter)); }
+  .option .words { --col: 1 / span 9; }
+  .words .large { margin: 34px 0 0; }
+  .different .button { margin-top: 69px; }
+  .option .button { margin-top: 50px; }
+
+  .services { text-align: center; padding-block: 48px; }
+  .services h2 { line-height: 1.8; }
+  .services ul { display: grid; grid-template-columns: repeat(4, 1fr); margin: 70px 0; padding: 0; list-style: none; }
+  .services li { padding-inline: 12.5%; }
+  .services img { width: 100%; aspect-ratio: 248 / 187; object-fit: cover; }
+  .services h3 { margin-top: 27px; font-size: var(--h4); line-height: 1.232; }
+
+  .quote > * { max-width: 991px; }
+  .quote p { margin: 34px 0 0; }
+
+  .posts { padding-bottom: 200px; }
+  .posts h2 { text-align: center; }
+  .posts ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4.2vw; margin: 74px 3.9vw 0; padding: 0; list-style: none; }
+  .posts a { display: block; font-size: 30px; line-height: 1.2; text-align: center; text-decoration: none; }
+  .thumb { display: block; aspect-ratio: 3 / 2; overflow: hidden; margin-bottom: 15px; }
+
+  @media (min-width: 768px) {
+    .option > * { grid-row: 1; }
+  }
+  @media (min-width: 768px) and (max-width: 1100px) { .posts a { font-size: 22px; } }
+  @media (max-width: 767px) {
+    .hero p { max-width: 255px; }
+    .hero .button { max-width: 255px; order: 1; }
+    .hero .lead { order: 2; margin-top: 17px; }
+    .hero { padding-bottom: 30px; }
+    .approach .grid { gap: 0; }
+    .approach .button { margin-top: 11px; justify-self: center; width: 255px; }
+    .approach .badge { margin: 11px auto 0; }
+    .different .picture { width: 299px; aspect-ratio: 299 / 374; }
+    .different .button, .option .button { margin-top: 11px; }
+    .option { margin-top: 11px; row-gap: 80px; }
+    .option .picture { margin: 0; aspect-ratio: 343 / 199; }
+    .services { padding-inline: 16px; padding-block: 27px; }
+    .services ul { grid-template-columns: 1fr; gap: 20px; margin-block: 70px 69px; }
+    .services h3 { margin-top: 28px; }
+    .posts { padding-bottom: 221px; }
+    .posts ul { grid-template-columns: 1fr; gap: 62px; margin: 14px 0 0; }
+  }
+</style>

@@ -1,0 +1,29 @@
+---
+import Form from '../components/Form.astro';
+import Social from '../components/Social.astro';
+import Base from '../layouts/Base.astro';
+import { site } from '../lib/site.ts';
+---
+<Base
+  title="Senior Living Kit | Contact Senior Care Experts Today Help — Senior Living Kit"
+  description="Contact Senior Living Kit for expert senior living guidance, assisted living options, and memory care support to get personalized care solutions today."
+  theme="dark"
+>
+  <section class="section theme-dark under-header">
+    <div class="grid">
+      <div class="details">
+        <h2>Contact us.</h2>
+        <p class="large">{site.email && <Fragment><a href={`mailto:${site.email}`}>{site.email}</a><br /></Fragment>}<a href={site.phoneLink}>{site.phone}</a></p>
+        <Social />
+      </div>
+      <div class="form"><Form id="contact" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .details { --col: 1 / span 10; }
+  .details p { margin: 34px 0 66px; }
+  .details p a { text-decoration: none; }
+  .form { --col: 13 / span 12; }
+  @media (max-width: 767px) { .details p { margin-bottom: 30px; } }
+</style>

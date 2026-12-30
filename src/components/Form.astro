@@ -1,0 +1,160 @@
+---
+import { forms, HONEYPOT, type Field, type FormDefinition, type FormId } from '../lib/forms.ts';
+import { site } from '../lib/site.ts';
+
+interface Props { id: FormId }
+const { id } = Astro.props;
+const form: FormDefinition = forms[id];
+const key = (field: Field) => `${id}-${field.name}`;
+
+// Collect fields that share a heading, such as first and last name.
+const rows: { group?: string; fields: Field[] }[] = [];
+for (const field of form.fields) {
+  const last = rows.at(-1);
+  if (field.group && last?.group === field.group) last.fields.push(field);
+  else rows.push({ group: field.group, fields: [field] });
+}
+---
+<form data-form={id} novalidate method="post" action="/contact">
+  {rows.map(({ group, fields }) => {
+    const inputs = fields.map((field) => {
+      const required = field.required && <span class="required">(required)</span>;
+      const when = field.showWhen ? { 'data-when': field.showWhen.field, 'data-is': field.showWhen.is, hidden: true } : {};
+      if (field.options)
+        return (
+          <fieldset class="field" {...when} aria-describedby={`${key(field)}-error`}>
+            <legend class:list={{ 'visually-hidden': !field.label }}>{field.label || field.options[0]} {required}</legend>
+            {field.options.map((option) => (
+              <label class="option">
+                <input type={field.type as 'radio'} name={field.name} value={option} />
+                <span>{option}</span>
+              </label>
+            ))}
+            <p class="error" id={`${key(field)}-error`} data-error={field.name}></p>
+          </fieldset>
+        );
+      const shared = {
+        id: key(field),
+        name: field.name,
+        required: field.required,
+        'aria-describedby': `${key(field)}-error`,
+        ...(field.autocomplete && { autocomplete: field.autocomplete as 'email' }),
+      };
+      return (
+        <div class="field" {...when}>
+          <label for={key(field)}>{field.label} {required}</label>
+          {field.hint && <p class="hint">{field.hint}</p>}
+          {field.type === 'textarea' ? <textarea {...shared} rows="4" maxlength="5000" /> : <input type={field.type as 'text'} {...shared} maxlength="300" />}
+          <p class="error" id={`${key(field)}-error`} data-error={field.name}></p>
+        </div>
+      );
+    });
+    return group ? <fieldset class="group"><legend>{group}</legend><div>{inputs}</div></fieldset> : inputs;
+  })}
+  <div class="trap" aria-hidden="true">
+    <label>Leave this empty <input type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <button class="button" type="submit">{form.submit}</button>
+  <p class="status" role="status"></p>
+  <template data-failed>
+    Sorry, your message could not be sent. Please {site.email && <Fragment>email <a href={`mailto:${site.email}`}>{site.email}</a> or </Fragment>}call <a href={site.phoneLink}>{site.phone}</a>.
+  </template>
+  <noscript><p>To send this form, please turn on JavaScript, or call {site.phone}.</p></noscript>
+</form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-form]')) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+
+    const collect = () => {
+      const data: Record<string, string | string[]> = { form: form.dataset.form! };
+      for (const [name, value] of new FormData(form)) {
+        if (typeof value !== 'string') continue;
+        const had = data[name];
+        data[name] = had === undefined ? value : [had, value].flat();
+      }
+      return data;
+    };
+
+    // Show follow-up questions only once their question has the matching answer.
+    const update = () => {
+      const data = collect();
+      for (const field of form.querySelectorAll<HTMLElement>('[data-when]'))
+        field.hidden = data[field.dataset.when!] !== field.dataset.is;
+    };
+    form.addEventListener('change', update);
+    update();
+
+    const showErrors = (errors: Record<string, string>) => {
+      let first: HTMLElement | undefined;
+      for (const slot of form.querySelectorAll<HTMLElement>('[data-error]')) {
+        const text = errors[slot.dataset.error!] ?? '';
+        slot.textContent = text;
+        for (const input of form.querySelectorAll<HTMLElement>(`[name="${slot.dataset.error}"]`)) {
+          input.removeAttribute('aria-invalid');
+          if (text) {
+            input.setAttribute('aria-invalid', 'true');
+            first ??= input;
+          }
+        }
+      }
+      first?.focus();
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+      button.disabled = true;
+      status.replaceChildren();
+      try {
+        const response = await fetch('/api/forms', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(collect()),
+        });
+        if (response.status === 422) {
+          showErrors((await response.json()).errors);
+          return;
+        }
+        if (!response.ok) throw new Error(String(response.status));
+        const thanks = document.createElement('p');
+        thanks.className = 'thanks';
+        thanks.tabIndex = -1;
+        thanks.textContent = 'Thank you!';
+        form.replaceWith(thanks);
+        thanks.focus();
+      } catch {
+        showErrors({});
+        status.append(form.querySelector<HTMLTemplateElement>('template[data-failed]')!.content.cloneNode(true));
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  form { display: flow-root; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; }
+  .field { margin-bottom: 20px; }
+  .field[hidden] { display: none; }
+  .group > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .group label { font-size: var(--small); }
+  label { display: block; padding-bottom: 4px; }
+  .required, .hint { font-size: var(--small); opacity: 0.7; }
+  .required { margin-left: 4px; }
+  .hint { margin: 0 0 8px; }
+  input:not([type='checkbox'], [type='radio']), textarea { display: block; width: 100%; min-height: 42px; padding: 5px 10px; border: 1px solid transparent; border-radius: 0; background: rgb(255 255 255 / 0.78); color: #000; font: inherit; line-height: 1.4; }
+  textarea { min-height: 100px; resize: vertical; }
+  .option { display: flex; align-items: center; gap: 11px; width: fit-content; padding: 6px 12px 10px 0; font-size: var(--small); cursor: pointer; }
+  .option input { appearance: none; flex: none; width: 16px; height: 16px; margin: 0; border: 1px solid currentColor; border-radius: 50%; }
+  .option input:checked { background: currentColor; box-shadow: inset 0 0 0 3px var(--bg); }
+  .error { margin: 4px 0 0; font-size: var(--small); font-weight: 700; }
+  .error:empty { display: none; }
+  .status { margin: 16px 0 0; }
+  .trap { position: absolute; left: -999em; }
+  button { margin-top: 4px; }
+  :global(.thanks) { outline: none; }
+</style>

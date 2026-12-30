@@ -1,0 +1,19 @@
+{
+  // Configuration for AWS Amplify (Gen 3). See README.md for the deployment steps.
+  "name": "senior-living-kit",
+  "deploy": {
+    "install": "npm ci",
+    "build": "npm run build",
+    "output_directory": ".amplify"
+  },
+  // Old Squarespace addresses that people or search engines may still use.
+  "routes": {
+    "/home": { "status": 301, "to": "/" },
+    "/blog/tag/Downsize*": { "status": 301, "to": "/blog/tag/downsize-for-senior-living-simple-stress-free-tips" },
+    "/blog/tag/Letting*": { "status": 301, "to": "/blog/tag/letting-go-with-joy-downsizing-before-senior-living" }
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
