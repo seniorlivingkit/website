@@ -8,6 +8,8 @@ export type Field = {
   label: string;
   type: 'text' | 'email' | 'tel' | 'textarea' | 'date' | 'radio' | 'checkbox';
   required?: boolean;
+  /** What to say, kindly, when a required answer is missing. */
+  missing?: string;
   hint?: string;
   options?: string[];
   autocomplete?: string;
@@ -22,13 +24,13 @@ export type Field = {
 export type FormDefinition = { title: string; submit: string; fields: Field[] };
 
 export const fullName: Field[] = [
-  { name: 'firstName', label: 'First Name', type: 'text', required: true, autocomplete: 'given-name', group: 'Name' },
-  { name: 'lastName', label: 'Last Name', type: 'text', required: true, autocomplete: 'family-name', group: 'Name' },
+  { name: 'firstName', label: 'First Name', type: 'text', required: true, missing: 'Please tell us your first name.', autocomplete: 'given-name', group: 'Name' },
+  { name: 'lastName', label: 'Last Name', type: 'text', required: true, missing: 'Please tell us your last name.', autocomplete: 'family-name', group: 'Name' },
 ];
 const reach = 'How can we reach you?';
 /** Every form asks for these, and none can be sent without a phone number. */
 export const contactDetails: Field[] = [
-  { name: 'phone', label: 'Phone', type: 'tel', required: true, autocomplete: 'tel', group: reach },
+  { name: 'phone', label: 'Phone', type: 'tel', required: true, missing: 'Please add your phone number, so we can call you back.', autocomplete: 'tel', group: reach },
   { name: 'email', label: 'Email', type: 'email', autocomplete: 'email', group: reach },
   { name: 'street', label: 'Street Address', type: 'text', autocomplete: 'address-line1', group: reach, width: 'full' },
   { name: 'city', label: 'City', type: 'text', autocomplete: 'address-level2', group: reach },
@@ -42,7 +44,9 @@ export const REACH = {
   hint: 'We need a phone number. Your email and address help too, so we have more than one way to reach you.',
 };
 
-const message: Field = { name: 'message', label: 'Message', type: 'textarea', required: true };
+const message: Field = {
+  name: 'message', label: 'Message', type: 'textarea', required: true, missing: 'Please write a short message about how we can help.',
+};
 
 export const forms = {
   contact: {
@@ -63,7 +67,7 @@ export const forms = {
         type: 'radio',
         options: ['Finding a senior living community', 'A care assessment', 'Consulting', 'I’m not sure yet'],
       },
-      { name: 'subject', label: 'Subject', type: 'text', required: true },
+      { name: 'subject', label: 'Subject', type: 'text', required: true, missing: 'Please add a subject. A few words are plenty.' },
       message,
     ],
   },
@@ -76,6 +80,7 @@ export const forms = {
         label: 'Do you or your loved one need help with activities of daily living?',
         type: 'checkbox',
         required: true,
+        missing: 'Please tell us if help is needed with daily living. Choose Yes or No.',
         options: ['Yes', 'No'],
       },
       {
@@ -83,6 +88,7 @@ export const forms = {
         label: 'How is your loved ones mobility?',
         type: 'checkbox',
         required: true,
+        missing: 'Please tell us about your loved one’s mobility. Choose any that fit.',
         options: ['Walker', 'Cane', 'Wheelchair', 'Independent'],
       },
       {
@@ -164,20 +170,20 @@ export function checkFields(fields: Field[], data: Record<string, unknown>): Che
     const limit = field.type === 'textarea' ? MAX_LENGTH.textarea : MAX_LENGTH.other;
 
     if (!value) {
-      if (field.required) errors[field.name] = 'Please fill in this field.';
+      if (field.required) errors[field.name] = field.missing ?? 'Please fill in this field.';
       continue;
     }
     if (value.length > limit) errors[field.name] = `Please use ${limit} characters or fewer.`;
     else if (field.options && !values.every((v) => field.options!.includes(v)))
       errors[field.name] = 'Please choose one of the options.';
     else if (field.type === 'email' && !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(value))
-      errors[field.name] = 'Please enter a valid email address.';
+      errors[field.name] = 'That email address doesn’t look complete. It should look like name@example.com.';
     else if (field.type === 'tel') {
       const phone = formatPhone(value);
       if (phone) value = phone;
-      else errors[field.name] = 'Please enter a full phone number with area code, like (512) 555-0142.';
+      else errors[field.name] = 'That phone number doesn’t look complete. Please include the area code, like (512) 555-0142.';
     } else if (field.name === 'zip' && !/^\d{5}(-\d{4})?$/.test(value))
-      errors[field.name] = 'Please enter a 5-digit ZIP code.';
+      errors[field.name] = 'That ZIP code doesn’t look right. It should have 5 numbers, like 78701.';
     answers.push({ name: field.name, label: field.label || value, value: field.label ? value : 'Yes' });
   }
 

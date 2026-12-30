@@ -63,14 +63,10 @@ for (const field of form.fields) {
     <label>Leave this empty <input type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" /></label>
   </div>
   <button class="button" type="submit">{form.submit}</button>
-  <p class="status" role="status"></p>
-  <template data-failed>
-    Sorry, your message could not be sent. Please {site.email && <Fragment>email <a href={`mailto:${site.email}`}>{site.email}</a> or </Fragment>}call <a href={site.phoneLink}>{site.phone}</a>.
-  </template>
   <noscript><p>To send this form, please turn on JavaScript, or call {site.phone}.</p></noscript>
 </form>
 {/* Shown when everything is ready to send except an email. It encourages, and never blocks. */}
-<dialog aria-labelledby={`${id}-ask-title`}>
+<dialog data-ask={id} aria-labelledby={`${id}-ask-title`}>
   <form method="dialog" novalidate>
     <h3 id={`${id}-ask-title`}>Could we have your email, too?</h3>
     <p>Thank you, we have your phone number. If we miss each other by phone, an email gives us a second way to get back to you, so you’re much more likely to hear from us.</p>
@@ -83,12 +79,29 @@ for (const field of form.fields) {
     </div>
   </form>
 </dialog>
+{/* Shown when something is missing. Closing it leads to the first field that needs attention. */}
+<dialog data-missing={id} aria-labelledby={`${id}-missing-title`}>
+  <form method="dialog">
+    <h3 id={`${id}-missing-title`}></h3>
+    <p>Nothing has been sent yet, and everything you’ve filled in is still here. We just need this from you:</p>
+    <ul></ul>
+    <div class="choices"><button class="button">OK, show me where</button></div>
+  </form>
+</dialog>
+{/* Shown when the form is fine but could not be sent. */}
+<dialog data-failed={id} aria-labelledby={`${id}-failed-title`}>
+  <form method="dialog">
+    <h3 id={`${id}-failed-title`}>Sorry, your message didn’t go through</h3>
+    <p>This is a problem on our side, not something you did. Everything you’ve filled in is still here, so you can close this and try again in a few minutes.</p>
+    <p>If you’d rather not wait, please call us at <a href={site.phoneLink}>{site.phone}</a>{site.email && <Fragment> or email <a href={`mailto:${site.email}`}>{site.email}</a></Fragment>}. We’d love to hear from you.</p>
+    <div class="choices"><button class="button">OK</button></div>
+  </form>
+</dialog>
 
 <script>
   import { checkSubmission, type FormId } from '../lib/forms.ts';
 
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-form]')) {
-    const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
 
     const collect = () => {
@@ -110,6 +123,13 @@ for (const field of form.fields) {
     form.addEventListener('change', update);
     update();
 
+    const dialog = (kind: string) => document.querySelector<HTMLDialogElement>(`dialog[data-${kind}="${form.dataset.form}"]`)!;
+    const missing = dialog('missing');
+    const failed = dialog('failed');
+    const ask = dialog('ask');
+    let next: HTMLElement | undefined;
+
+    /** Marks each field that needs attention, and explains them all in a pop-up. */
     const showErrors = (errors: Record<string, string>) => {
       let first: HTMLElement | undefined;
       for (const slot of form.querySelectorAll<HTMLElement>('[data-error]')) {
@@ -123,10 +143,22 @@ for (const field of form.fields) {
           }
         }
       }
-      first?.focus();
+      const problems = Object.values(errors);
+      if (!problems.length) return;
+      next = first;
+      missing.querySelector('h3')!.textContent = `Almost there! Just ${problems.length === 1 ? 'one more thing' : 'a few more things'}`;
+      missing.querySelector('ul')!.replaceChildren(
+        ...problems.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
+      );
+      missing.showModal();
     };
+    // However it is closed (button, Escape), go to the first field in the list.
+    missing.addEventListener('close', () => {
+      next?.focus({ preventScroll: true });
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      next?.closest('.field')?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    });
 
-    const ask = form.nextElementSibling as HTMLDialogElement;
     const askEmail = ask.querySelector('input')!;
     const askError = ask.querySelector<HTMLElement>('.error')!;
     const email = form.querySelector<HTMLInputElement>('[name=email]')!;
@@ -162,12 +194,14 @@ for (const field of form.fields) {
     const send = async () => {
       if (button.disabled) return;
       button.disabled = true;
-      status.replaceChildren();
+      const label = button.textContent;
+      button.textContent = 'Sending…';
       try {
         const response = await fetch('/api/forms', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(collect()),
+          signal: AbortSignal.timeout(20_000),
         });
         if (response.status === 422) {
           showErrors((await response.json()).errors);
@@ -181,10 +215,10 @@ for (const field of form.fields) {
         form.replaceWith(thanks);
         thanks.focus();
       } catch {
-        showErrors({});
-        status.append(form.querySelector<HTMLTemplateElement>('template[data-failed]')!.content.cloneNode(true));
+        failed.showModal();
       } finally {
         button.disabled = false;
+        button.textContent = label;
       }
     };
   }
@@ -216,7 +250,6 @@ for (const field of form.fields) {
   .option input:checked { background: currentColor; box-shadow: inset 0 0 0 3px var(--bg); }
   .error { margin: 4px 0 0; font-size: var(--small); font-weight: 700; }
   .error:empty { display: none; }
-  .status { margin: 16px 0 0; }
   .trap { position: absolute; left: -999em; }
   button { margin-top: 4px; }
   dialog { width: min(520px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: 8px; background: var(--white); color: var(--ink); line-height: 1.55; }
@@ -226,6 +259,10 @@ for (const field of form.fields) {
   dialog .error { color: #a32a1c; }
   .choices { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 20px; }
   .choices .button { background: var(--teal); color: var(--white); }
+  dialog ul { margin: 0; padding-left: 22px; }
+  dialog li + li { margin-top: 8px; }
+  dialog li::marker { color: var(--teal); }
+  form [aria-invalid]:not([type='checkbox'], [type='radio']) { box-shadow: 0 0 0 2px #a32a1c; }
   .skip-email { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
   :global(.thanks) { outline: none; }
 </style>
