@@ -1,6 +1,8 @@
 // The site's forms, defined once. The pages render from these definitions and
 // the server checks submissions against them.
 
+import { formatPhone } from './phone.ts';
+
 export type Field = {
   name: string;
   label: string;
@@ -24,22 +26,20 @@ export const fullName: Field[] = [
   { name: 'lastName', label: 'Last Name', type: 'text', required: true, autocomplete: 'family-name', group: 'Name' },
 ];
 const reach = 'How can we reach you?';
-/** Every form asks for these, and accepts any one complete way to reach the person. */
+/** Every form asks for these, and none can be sent without a phone number. */
 export const contactDetails: Field[] = [
+  { name: 'phone', label: 'Phone', type: 'tel', required: true, autocomplete: 'tel', group: reach },
   { name: 'email', label: 'Email', type: 'email', autocomplete: 'email', group: reach },
-  { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel', group: reach },
   { name: 'street', label: 'Street Address', type: 'text', autocomplete: 'address-line1', group: reach, width: 'full' },
   { name: 'city', label: 'City', type: 'text', autocomplete: 'address-level2', group: reach },
   { name: 'state', label: 'State', type: 'text', autocomplete: 'address-level1', group: reach, width: 'quarter' },
   { name: 'zip', label: 'ZIP Code', type: 'text', autocomplete: 'postal-code', group: reach, width: 'quarter' },
 ];
 
-/** The error for the whole "how can we reach you" group, and the note above it. */
+/** The note under that heading. */
 export const REACH = {
   group: reach,
-  error: 'reach',
-  hint: 'Please give us at least one: an email, a phone number or a street address. All three is best.',
-  missing: 'Please give us an email, a phone number or a full street address.',
+  hint: 'We need a phone number. Your email and address help too, so we have more than one way to reach you.',
 };
 
 const message: Field = { name: 'message', label: 'Message', type: 'textarea', required: true };
@@ -160,7 +160,7 @@ export function checkFields(fields: Field[], data: Record<string, unknown>): Che
   for (const field of fields) {
     if (field.showWhen && !read(field.showWhen.field).includes(field.showWhen.is)) continue;
     const values = read(field.name);
-    const value = values.join(', ');
+    let value = values.join(', ');
     const limit = field.type === 'textarea' ? MAX_LENGTH.textarea : MAX_LENGTH.other;
 
     if (!value) {
@@ -172,17 +172,14 @@ export function checkFields(fields: Field[], data: Record<string, unknown>): Che
       errors[field.name] = 'Please choose one of the options.';
     else if (field.type === 'email' && !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(value))
       errors[field.name] = 'Please enter a valid email address.';
-    else if (field.type === 'tel' && value.replace(/\D/g, '').length < 7)
-      errors[field.name] = 'Please enter a valid phone number.';
-    else if (field.name === 'zip' && !/^\d{5}(-\d{4})?$/.test(value))
+    else if (field.type === 'tel') {
+      const phone = formatPhone(value);
+      if (phone) value = phone;
+      else errors[field.name] = 'Please enter a full phone number with area code, like (512) 555-0142.';
+    } else if (field.name === 'zip' && !/^\d{5}(-\d{4})?$/.test(value))
       errors[field.name] = 'Please enter a 5-digit ZIP code.';
     answers.push({ name: field.name, label: field.label || value, value: field.label ? value : 'Yes' });
   }
-
-  const has = (name: string) => read(name).length > 0;
-  // An address is enough on its own only if a letter would reach it.
-  const address = has('street') && (has('zip') || (has('city') && has('state')));
-  if (!has('email') && !has('phone') && !address) errors[REACH.error] = REACH.missing;
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, answers };
 }

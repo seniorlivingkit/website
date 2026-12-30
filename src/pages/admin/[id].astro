@@ -1,6 +1,6 @@
 ---
 import Admin from '../../layouts/Admin.astro';
-import { contactDetails, fullName, REACH } from '../../lib/forms.ts';
+import { contactDetails, fullName } from '../../lib/forms.ts';
 import { editInquiry, nameOf, showTime, STATUSES } from '../../lib/inquiries.ts';
 import { openStore } from '../../lib/store.ts';
 
@@ -65,7 +65,6 @@ const attributes = (name: string) => ({
             </div>
           ))}
         </div>
-        {errors[REACH.error] && <p class="error">Please keep at least one: an email, a phone number or a full street address.</p>}
         <h2>Follow-up</h2>
         <div class="fields">
           <div>
@@ -102,7 +101,6 @@ const attributes = (name: string) => ({
   .fields > * { grid-column: span 2; }
   .fields > .full { grid-column: 1 / -1; }
   .fields > .quarter { grid-column: span 1; }
-  .fields + .error { margin: -20px 0 28px; }
   details { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); }
   summary { cursor: pointer; }
   .danger { background: #a32a1c; }

@@ -17,7 +17,7 @@ const settings = cleanSettings(await store?.getSettings());
   {!store && <p class="notice bad">Settings cannot be saved yet, because INQUIRIES_TABLE is not set. See the README.</p>}
   {Astro.url.searchParams.has('saved') && <p class="notice" role="status">Saved. The website now shows your choice.</p>}
   <h1>Website settings</h1>
-  <form method="post">
+  <form class="switches" method="post">
     {Object.entries(switches).map(([name, { label, help }]) => (
       <label>
         <input type="checkbox" role="switch" name={name} checked={settings[name as keyof typeof settings]} aria-describedby={`${name}-help`} />
@@ -28,9 +28,10 @@ const settings = cleanSettings(await store?.getSettings());
   </form>
 </Admin>
 <style>
-  form { margin-top: 28px; max-width: 640px; }
-  .admin label { display: flex; gap: 18px; margin-bottom: 28px; font-size: inherit; cursor: pointer; }
+  /* The class on the form keeps these ahead of the shared admin field styles. */
+  .switches { margin-top: 28px; max-width: 640px; }
+  .switches label { display: flex; gap: 18px; margin-bottom: 28px; font-size: inherit; cursor: pointer; }
   strong { display: block; font-weight: 500; }
-  .admin input { appearance: none; flex: none; width: 52px; min-height: 30px; height: 30px; margin: 0; padding: 0; border-radius: 15px; background: radial-gradient(circle at 14px 50%, #fff 10px, #6b7c79 10.5px); cursor: pointer; }
-  .admin input:checked { border-color: var(--teal); background: radial-gradient(circle at 36px 50%, #fff 10px, var(--teal) 10.5px); }
+  .switches input { appearance: none; flex: none; width: 52px; min-height: 30px; height: 30px; margin: 0; padding: 0; border-radius: 15px; background: radial-gradient(circle at 14px 50%, #fff 10px, #6b7c79 10.5px); cursor: pointer; }
+  .switches input:checked { border-color: var(--teal); background: radial-gradient(circle at 36px 50%, #fff 10px, var(--teal) 10.5px); }
 </style>

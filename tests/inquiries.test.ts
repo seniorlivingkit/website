@@ -4,7 +4,7 @@ import { checkSubmission } from '../src/lib/forms.ts';
 import { addressOf, editInquiry, filterInquiries, nameOf, newInquiry, readFilter } from '../src/lib/inquiries.ts';
 
 const make = (id: string, date: string, extra: Record<string, unknown> = {}) => {
-  const checked = checkSubmission('contact', { firstName: 'Pat', lastName: 'Lee', email: 'pat@example.com', message: 'Hello', ...extra });
+  const checked = checkSubmission('contact', { firstName: 'Pat', lastName: 'Lee', phone: '512-555-0100', email: 'pat@example.com', message: 'Hello', ...extra });
   assert.ok(checked.ok);
   return newInquiry('contact', checked.answers, id, new Date(date));
 };
@@ -21,7 +21,7 @@ test('a new inquiry separates who they are from what they wrote', () => {
 
 test('an edit changes details, clears emptied ones and keeps what they wrote', () => {
   const before = make('a', '2027-01-05T12:00:00Z');
-  const r = editInquiry(before, { ...before.details, email: '', phone: '512-555-0100', status: 'Contacted', notes: 'Called' });
+  const r = editInquiry(before, { ...before.details, email: '', status: 'Contacted', notes: 'Called' });
   assert.ok(r.ok);
   assert.equal(r.inquiry.version, 2);
   assert.ok(!('email' in r.inquiry.details));
@@ -29,11 +29,11 @@ test('an edit changes details, clears emptied ones and keeps what they wrote', (
   assert.deepEqual(r.inquiry.answers, before.answers);
 });
 
-test('an edit cannot remove every way to reach the person or invent a status', () => {
+test('an edit cannot remove the phone number or invent a status', () => {
   const { details, ...rest } = make('a', '2027-01-05T12:00:00Z');
   const edit = (data: object) => editInquiry({ details, ...rest }, { ...details, ...data });
-  const none = edit({ email: '' });
-  assert.ok(!none.ok && none.errors.reach);
+  const none = edit({ phone: '' });
+  assert.ok(!none.ok && none.errors.phone);
   assert.ok(!edit({ status: 'Lost' }).ok);
 });
 
