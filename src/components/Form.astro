@@ -1,5 +1,5 @@
 ---
-import { forms, HONEYPOT, type Field, type FormDefinition, type FormId } from '../lib/forms.ts';
+import { forms, HONEYPOT, REACH, type Field, type FormDefinition, type FormId } from '../lib/forms.ts';
 import { site } from '../lib/site.ts';
 
 interface Props { id: FormId }
@@ -41,7 +41,7 @@ for (const field of form.fields) {
         ...(field.autocomplete && { autocomplete: field.autocomplete as 'email' }),
       };
       return (
-        <div class="field" {...when}>
+        <div class:list={['field', field.width]} {...when}>
           <label for={key(field)}>{field.label} {required}</label>
           {field.hint && <p class="hint">{field.hint}</p>}
           {field.type === 'textarea' ? <textarea {...shared} rows="4" maxlength="5000" /> : <input type={field.type as 'text'} {...shared} maxlength="300" />}
@@ -49,7 +49,16 @@ for (const field of form.fields) {
         </div>
       );
     });
-    return group ? <fieldset class="group"><legend>{group}</legend><div>{inputs}</div></fieldset> : inputs;
+    if (!group) return inputs;
+    const reach = group === REACH.group;
+    return (
+      <fieldset class:list={['group', { reach }]} aria-describedby={reach ? `${id}-reach-hint ${id}-reach-error` : undefined}>
+        <legend>{group}</legend>
+        {reach && <p class="hint" id={`${id}-reach-hint`}>{REACH.hint}</p>}
+        <div>{inputs}</div>
+        {reach && <p class="error" id={`${id}-reach-error`} data-error={REACH.error} data-focus="email"></p>}
+      </fieldset>
+    );
   })}
   <div class="trap" aria-hidden="true">
     <label>Leave this empty <input type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" /></label>
@@ -98,6 +107,8 @@ for (const field of form.fields) {
             first ??= input;
           }
         }
+        // An error about a whole group sends the visitor to the group's first field.
+        if (text && slot.dataset.focus) first ??= form.querySelector<HTMLElement>(`[name="${slot.dataset.focus}"]`)!;
       }
       first?.focus();
     };
@@ -140,7 +151,15 @@ for (const field of form.fields) {
   legend { padding: 0; }
   .field { margin-bottom: 20px; }
   .field[hidden] { display: none; }
-  .group > div { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .group > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 10px; }
+  .group .field { grid-column: span 2; }
+  .group .full { grid-column: 1 / -1; }
+  .group .quarter { grid-column: span 1; }
+  .reach > .error { margin: 0 0 20px; }
+  @media (max-width: 767px) {
+    .reach .field:not(.quarter) { grid-column: 1 / -1; }
+    .reach .quarter { grid-column: span 2; }
+  }
   .group label { font-size: var(--small); }
   label { display: block; padding-bottom: 4px; }
   .required, .hint { font-size: var(--small); opacity: 0.7; }

@@ -1,6 +1,9 @@
+import { randomUUID } from 'node:crypto';
 import type { APIRoute } from 'astro';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
-import { checkSubmission, forms, HONEYPOT, isFormId } from '../../lib/forms.ts';
+import { checkSubmission, HONEYPOT, isFormId, type Answer, type FormId } from '../../lib/forms.ts';
+import { newInquiry, type Inquiry } from '../../lib/inquiries.ts';
+import { openStore } from '../../lib/store.ts';
 
 export const prerender = false;
 
@@ -33,36 +36,56 @@ export const POST: APIRoute = async ({ request }) => {
   const checked = checkSubmission(data.form, data);
   if (!checked.ok) return reply(422, { errors: checked.errors });
 
-  const { FORMS_TO, FORMS_FROM, SES_REGION, AWS_REGION } = process.env;
-  if (!FORMS_TO || !FORMS_FROM) {
-    console.error('Form not sent: FORMS_TO and FORMS_FROM must be set.');
-    return reply(503, { error: 'The form is not available right now.' });
-  }
+  const { form } = data as { form: FormId };
+  const inquiry = newInquiry(form, checked.answers, randomUUID());
+  const saved = await attempt('saved', async () => {
+    const store = await openStore();
+    await store?.add(inquiry);
+    return Boolean(store);
+  });
+  const sent = await attempt('emailed', () => notify(inquiry, checked.answers, saved));
 
-  const title = forms[data.form].title;
-  try {
-    ses ??= new SESv2Client({ region: SES_REGION || AWS_REGION });
-    await ses.send(
-      new SendEmailCommand({
-        FromEmailAddress: FORMS_FROM,
-        Destination: { ToAddresses: [FORMS_TO] },
-        ReplyToAddresses: checked.replyTo ? [checked.replyTo] : undefined,
-        Content: {
-          Simple: {
-            Subject: { Data: `${title}${checked.name ? `: ${checked.name.replace(/\s+/g, ' ')}` : ''}` },
-            Body: {
-              Text: {
-                Data: checked.answers.map(({ label, value }) => `${label}\n${value}`).join('\n\n'),
-              },
-            },
-          },
-        },
-      }),
-    );
-  } catch (error) {
-    // Log the reason only. Submissions hold personal details, so they stay out of the logs.
-    console.error('Form not sent:', error instanceof Error ? `${error.name}: ${error.message}` : 'unknown error');
-    return reply(502, { error: 'The form could not be sent.' });
-  }
-  return reply(200, { ok: true });
+  // Either one is enough for Kit to have it, so the visitor need not try again.
+  if (saved || sent) return reply(200, { ok: true });
+  console.error('Form lost: set INQUIRIES_TABLE, or FORMS_TO and FORMS_FROM, and check the errors above.');
+  return reply(503, { error: 'The form could not be sent.' });
 };
+
+/** Runs one step. Logs the reason only: submissions hold personal details, so they stay out of the logs. */
+async function attempt(done: string, step: () => Promise<boolean>) {
+  try {
+    return await step();
+  } catch (error) {
+    console.error(`Form not ${done}:`, error instanceof Error ? error.name : 'unknown error');
+    return false;
+  }
+}
+
+/** Emails the submission. False if email is not set up. */
+async function notify(inquiry: Inquiry, answers: Answer[], saved: boolean) {
+  const { FORMS_TO, FORMS_FROM, SES_REGION, AWS_REGION, ADMIN_URL } = process.env;
+  if (!FORMS_TO || !FORMS_FROM) return false;
+
+  const { firstName, lastName, email } = inquiry.details;
+  const name = [firstName, lastName].filter(Boolean).join(' ').replace(/\s+/g, ' ');
+  const lines = answers.map(({ label, value }) => `${label}\n${value}`);
+  if (saved && ADMIN_URL) lines.push(`Review or update it: ${new URL(`/admin/${inquiry.id}`, ADMIN_URL)}`);
+  if (!saved && process.env.INQUIRIES_TABLE)
+    lines.push('This inquiry could NOT be saved to your inquiry list. Please keep this email.');
+
+  ses ??= new SESv2Client({ region: SES_REGION || AWS_REGION });
+  await ses.send(
+    new SendEmailCommand({
+      FromEmailAddress: FORMS_FROM,
+      Destination: { ToAddresses: [FORMS_TO] },
+      ReplyToAddresses: email ? [email] : undefined,
+      Content: {
+        Simple: {
+          Subject: { Data: `${inquiry.form}${name && `: ${name}`}` },
+          Body: { Text: { Data: lines.join('\n\n') } },
+        },
+      },
+    }),
+  );
+  return true;
+}

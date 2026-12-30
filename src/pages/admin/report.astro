@@ -1,0 +1,84 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { addressOf, filterInquiries, nameOf, readFilter, showDate, showTime, type Inquiry } from '../../lib/inquiries.ts';
+import { openStore } from '../../lib/store.ts';
+
+export const prerender = false;
+
+const store = await openStore();
+const params = Astro.url.searchParams;
+const id = params.get('id');
+const filter = readFilter(params);
+let inquiries: Inquiry[];
+if (id) {
+  const one = await store?.get(id);
+  inquiries = one ? [one] : [];
+} else inquiries = filterInquiries((await store?.all()) ?? [], filter);
+
+const day = (value: string) => showDate(`${value}T12:00:00Z`);
+const isDay = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+const covers = [
+  filter.status && `Status: ${filter.status}`,
+  isDay(filter.from) && `From ${day(filter.from)}`,
+  isDay(filter.to) && `To ${day(filter.to)}`,
+  filter.search && `Search: ${filter.search}`,
+].filter(Boolean);
+const contact = (inquiry: Inquiry) => [
+  ['Phone', inquiry.details.phone],
+  ['Email', inquiry.details.email],
+  ['Address', addressOf(inquiry)],
+];
+---
+<Admin title={id && inquiries[0] ? nameOf(inquiries[0]) : 'Inquiry report'}>
+  <div class="bar no-print">
+    <a href={id ? `/admin/${encodeURIComponent(id)}` : `/admin?${params}`}>Back</a>
+    <button class="button" type="button" id="print">Print or save as PDF</button>
+  </div>
+  {!id && (
+    <section class="summary">
+      <h1>Inquiry report</h1>
+      <p>{[`${inquiries.length} ${inquiries.length === 1 ? 'inquiry' : 'inquiries'}`, ...covers].join(' · ')}</p>
+      <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Status</th><th>Received</th></tr></thead>
+        <tbody>
+          {inquiries.map((inquiry) => (
+            <tr>
+              <td>{nameOf(inquiry)}</td><td>{inquiry.details.phone}</td><td>{inquiry.details.email}</td>
+              <td>{inquiry.details.status}</td><td>{showDate(inquiry.receivedAt)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )}
+  {inquiries.map((inquiry) => (
+    <article>
+      <h2>{nameOf(inquiry)}</h2>
+      <p>{inquiry.form}, received {showTime(inquiry.receivedAt)}. Status: {inquiry.details.status}</p>
+      <div class="columns">
+        <dl>{contact(inquiry).map(([label, value]) => <><dt>{label}</dt><dd>{value || 'Not given'}</dd></>)}</dl>
+        <dl>{inquiry.answers.map(({ label, value }) => <><dt>{label}</dt><dd>{value}</dd></>)}</dl>
+      </div>
+      <dl><dt>Notes</dt><dd class="notes">{inquiry.details.notes}</dd></dl>
+    </article>
+  ))}
+  {!inquiries.length && <p>There is nothing to print.</p>}
+  <p class="printed">Printed {showTime(new Date().toISOString())}. Contains private client information.</p>
+</Admin>
+<script>
+  document.querySelector('#print')!.addEventListener('click', () => print());
+</script>
+<style>
+  article { padding: 24px 0; border-top: 2px solid var(--teal); }
+  .summary { margin-bottom: 40px; }
+  article h2 + p { margin: 2px 0 16px; }
+  .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 32px; }
+  /* Room to write by hand on the printed page */
+  .notes { min-height: 72px; padding: 10px 12px; border: 1px solid var(--line); }
+  .printed { font-size: 14px; }
+  @media (max-width: 767px) { .columns { grid-template-columns: minmax(0, 1fr); } .summary { overflow-x: auto; } }
+  @media print {
+    article { break-inside: avoid; border-color: #000; }
+    .columns { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  }
+</style>

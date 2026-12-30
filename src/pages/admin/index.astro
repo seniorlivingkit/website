@@ -1,0 +1,78 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { addressOf, filterInquiries, nameOf, readFilter, showDate, STATUSES } from '../../lib/inquiries.ts';
+import { openStore } from '../../lib/store.ts';
+
+export const prerender = false;
+
+const store = await openStore();
+const all = (await store?.all()) ?? [];
+const filter = readFilter(Astro.url.searchParams);
+const found = filterInquiries(all, filter);
+const filtered = Object.values(filter).some(Boolean);
+const query = new URLSearchParams(Object.entries(filter).filter(([, value]) => value)).toString();
+const count = (n: number) => `${n} ${n === 1 ? 'inquiry' : 'inquiries'}`;
+---
+<Admin title="Inquiries">
+  {!store && <p class="notice bad">Inquiries are not being saved yet, because INQUIRIES_TABLE is not set. See the README.</p>}
+  {Astro.url.searchParams.has('deleted') && <p class="notice" role="status">The inquiry was deleted.</p>}
+  <div class="bar">
+    <div>
+      <h1>Inquiries</h1>
+      <p>{filtered ? `Showing ${found.length} of ${count(all.length)}` : count(all.length)}</p>
+    </div>
+    {found.length > 0 && <a class="button" href={`/admin/report${query && `?${query}`}`}>Print report</a>}
+  </div>
+
+  <form class="filter">
+    <div class="search"><label for="search">Search</label><input id="search" name="search" type="search" value={filter.search} /></div>
+    <div>
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All</option>
+        {STATUSES.map((status) => <option selected={status === filter.status}>{status}</option>)}
+      </select>
+    </div>
+    <div><label for="from">Received from</label><input id="from" name="from" type="date" value={filter.from} /></div>
+    <div><label for="to">Received to</label><input id="to" name="to" type="date" value={filter.to} /></div>
+    <div class="actions"><button class="button outline">Show</button>{filtered && <a href="/admin">Clear</a>}</div>
+  </form>
+
+  {found.length > 0 ? (
+    <table>
+      <thead><tr><th>Name</th><th>Contact</th><th>Status</th><th>Received</th></tr></thead>
+      <tbody>
+        {found.map((inquiry) => {
+          const { email, phone, status } = inquiry.details;
+          return (
+            <tr>
+              <td><a href={`/admin/${inquiry.id}`}>{nameOf(inquiry)}</a><small>{inquiry.form}</small></td>
+              <td>{[phone, email, addressOf(inquiry)].filter(Boolean).map((line) => <div>{line}</div>)}</td>
+              <td><span class:list={['status', { new: status === STATUSES[0] }]}>{status}</span></td>
+              <td>{showDate(inquiry.receivedAt)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  ) : (
+    <p>{filtered ? 'No inquiries match.' : 'New inquiries from the website will appear here.'}</p>
+  )}
+</Admin>
+<style>
+  .filter { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 12px; align-items: end; margin-bottom: 28px; }
+  td a { font-weight: 500; color: var(--teal); }
+  td small { display: block; font-size: 15px; }
+  td:last-child, .status { white-space: nowrap; }
+  .new { padding: 3px 12px; border-radius: 20px; background: var(--teal); color: var(--white); }
+  @media (max-width: 767px) {
+    .filter { grid-template-columns: 1fr 1fr; }
+    .search { grid-column: 1 / -1; }
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: 1fr auto; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    td { padding: 2px 0; border: 0; }
+    td:nth-child(2) { grid-area: 2 / 1; }
+    td:nth-child(3) { grid-area: 1 / 2; }
+    td:nth-child(4) { grid-area: 3 / 1; }
+  }
+</style>
