@@ -1,5 +1,5 @@
-// The two services and their fees. The Services page shows the short lines. The PDF
-// (guide/make.mjs) also shows what each part of consulting includes.
+// The two services and their fees, shown on the Services page. The summary and what is
+// included for each part of consulting are for the PDF that is still being drafted.
 
 export const firstCall = 'Your first phone call is always free.';
 
@@ -12,7 +12,7 @@ export const placement = {
 export const consulting = {
   name: 'Consulting',
   // To publish the retainer, put the amount here, for example '$500 retainer'.
-  fee: 'Retainer, agreed before we start',
+  fee: 'We’ll go over the fee on your free call',
   short: 'For when you need more than placement, or aren’t ready to move. No paid work begins until you’ve agreed to the retainer.',
 };
 
