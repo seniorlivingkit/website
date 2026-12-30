@@ -2,7 +2,7 @@
 
 The source for [www.seniorlivingkit.com](https://www.seniorlivingkit.com), rebuilt from the Squarespace site with [Astro](https://astro.build) for hosting on AWS Amplify (Gen 3).
 
-Every page is static HTML. One server endpoint, `/api/forms`, emails form submissions through Amazon SES.
+The public pages are static HTML, except Services, which is built on each visit so the nursing home switch takes effect at once. One server endpoint, `/api/forms`, emails form submissions through Amazon SES.
 
 ## Run it on your computer
 
@@ -22,6 +22,7 @@ npm run build    # production build, written to .amplify/
 | --- | --- |
 | A page's words or pictures | `src/pages/` (for example `about.astro`) |
 | Phone number, social links, menu | `src/lib/site.ts` |
+| Services and their fees | `src/lib/services.ts` (the page layout is in `src/pages/services.astro`) |
 | Form questions | `src/lib/forms.ts` (the page and the server both use it) |
 | Colours, type sizes | the top of `src/styles/global.css` |
 | Pictures | `src/assets/images/` (resized and compressed at build time) |

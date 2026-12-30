@@ -1,8 +1,14 @@
 ---
+// Rendered on request, so the nursing home switch takes effect on the next page load
+// and the hidden service is never in the page source.
+export const prerender = false;
+
 import Accordion from '../components/Accordion.astro';
 import Backdrop from '../components/Backdrop.astro';
 import Photo from '../components/Photo.astro';
 import Base from '../layouts/Base.astro';
+import * as offers from '../lib/services.ts';
+import { readSettings } from '../lib/settings.ts';
 import hero from '../assets/images/cozy-blanket-and-mug.jpg';
 import kitchen from '../assets/images/woman-washing-vegetables.jpg';
 import hands from '../assets/images/folded-hands.jpg';
@@ -17,6 +23,11 @@ const consulting = [
   { title: 'Healthcare Navigation', body: 'We help you understand and navigate <strong>Medicare, Medicaid, VA benefits, long-term care insurance</strong>, and more—cutting through the confusion with expert insight.' },
   { title: 'Care Management & Family Support', body: 'We offer compassionate, expert advising on caregiving strategies, community resources, and how to best support your loved one emotionally and practically.' },
 ];
+
+const { showNursingHomes } = await readSettings();
+Astro.response.headers.set('Cache-Control', 'no-cache');
+const paid = [offers.careAssessment, offers.independentSearch, ...(showNursingHomes ? [offers.nursingHomeSearch] : [])];
+const fees = [offers.placement, ...paid.map(({ name, fee }) => ({ name, fee, paidBy: 'You' })), offers.consulting];
 ---
 <Base
   title="Senior Living Kit | Assisted Living & Care Consulting Services — Senior Living Kit"
@@ -32,14 +43,14 @@ const consulting = [
   <section class="section">
     <div class="intro">
       <h2>How We Help</h2>
-      <h4><em>At Senior Living Kit, we offer two distinct types of support—<strong>placement services</strong> and <strong>consulting services</strong>—to meet you exactly where you are in your journey.</em></h4>
+      <h4><em>At Senior Living Kit, we offer three types of support—<strong>placement services</strong>, <strong>planning and search services</strong> and <strong>consulting services</strong>—to meet you exactly where you are in your journey.</em></h4>
     </div>
     <div class="grid row-1">
       <div class="picture"><Photo src={kitchen} alt="An older woman washing vegetables at a kitchen sink" /></div>
       <div class="offer">
         <div class="card">
-          <h4>Placement Services - FREE</h4>
-          <p>If you or your loved one is ready to explore senior living communities, we offer hands-on placement support at <strong>no cost to families</strong>. We're compensated by the community you choose, so you can receive expert guidance without the added financial burden. We work primarily in <em>Central Texas - Georgetown, Austin, Roundrock, Cedar Park, Pflugerville, San Antonio</em></p>
+          <h4>{offers.placement.name} - FREE</h4>
+          <p>If you or your loved one is ready to explore senior living communities, we offer hands-on placement support in our partner communities at <strong>no cost to families</strong>. We're compensated by the partner community you choose, so you can receive expert guidance without the added financial burden. We work primarily in <em>Central Texas - Georgetown, Austin, Roundrock, Cedar Park, Pflugerville, San Antonio</em></p>
         </div>
         <Accordion items={placement} />
         <a class="button" href="/get-started">Schedule Your Free Consultation</a>
@@ -48,7 +59,7 @@ const consulting = [
     <div class="grid row-2">
       <div class="offer">
         <div class="card">
-          <h4>Consulting Services - $150/hour</h4>
+          <h4>Consulting Services - {offers.consulting.fee}</h4>
           <p>Not ready to move—or need support beyond placement? We offer <strong>paid consulting services</strong> to guide you through other complex areas of senior care.</p>
         </div>
         <Accordion items={consulting} />
@@ -57,6 +68,37 @@ const consulting = [
       </div>
       <div class="picture"><Photo src={hands} alt="An older person's hands folded over a gingham apron" /></div>
     </div>
+  </section>
+
+  <section class="section theme-light more">
+    <div class="intro">
+      <h2>When You Need More</h2>
+      <h4><em>Extra help for families who want a clearer plan or a wider search.</em></h4>
+    </div>
+    <ul class="paid">
+      {paid.map(({ name, summary, includes }) => (
+        <li>
+          <h3>{name}</h3>
+          <p>{summary}</p>
+          <ul>{includes.map((item) => <li>{item}</li>)}</ul>
+        </li>
+      ))}
+    </ul>
+    <p class="note">A care assessment is a planning tool, not a medical evaluation.</p>
+    <a class="button" href="/get-started">Schedule Your Free Consultation</a>
+  </section>
+
+  <section class="section fees">
+    <h2 id="fees">Fees at a Glance</h2>
+    <table aria-labelledby="fees">
+      <thead><tr><th scope="col">Service</th><th scope="col">Fee</th><th scope="col">Who pays us</th></tr></thead>
+      <tbody>
+        {fees.map(({ name, fee, paidBy }) => (
+          <tr><th scope="row">{name}</th><td>{fee}</td><td><span>Paid by: </span>{paidBy}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="note">Your first consultation is always free. Whenever we refer you to a community, we tell you in writing who pays us, and you can stop working with us at any time.</p>
   </section>
 
   <section class="section theme-light">
@@ -92,6 +134,23 @@ const consulting = [
   .row-1 .button { margin-top: 132px; }
   .unsure { margin: 73px 0 0; }
 
+  .more { text-align: center; }
+  .more .intro { margin-bottom: 52px; }
+  .paid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 24px; max-width: 1180px; margin: 0 auto; padding: 0; list-style: none; text-align: left; }
+  .paid > li { padding: 44px 36px; background: var(--white); }
+  .paid h3 { font-size: calc(var(--base) + 0.8 * var(--step)); line-height: 1.25; }
+  .paid p { margin: 18px 0; }
+  .paid ul { margin: 0; padding-left: 1.2em; list-style: disc; }
+  .paid ul li { margin-top: 8px; line-height: 1.5; }
+  .note { max-width: 768px; margin: 32px auto 0; font-size: var(--small); text-align: center; }
+  .more .button { margin-top: 32px; }
+  .fees h2 { text-align: center; }
+  table { width: 100%; max-width: 991px; margin: 48px auto 0; border-collapse: collapse; text-align: left; }
+  th, td { padding: 18px 16px 18px 0; border-bottom: 1px solid; font-weight: 400; line-height: 1.5; vertical-align: top; }
+  thead th { font-size: var(--small); }
+  tbody th { font-family: var(--serif); font-size: var(--h4); line-height: 1.3; }
+  td span { display: none; }
+
   .testimonial .picture { --col: 1 / span 17; grid-row: 1; aspect-ratio: 935 / 739; }
   .testimonial .words { --col: 11 / span 14; grid-row: 1; align-self: start; margin-top: 40px; padding: 77px; background: var(--white); position: relative; }
   .testimonial p { margin-top: 34px; }
@@ -99,6 +158,13 @@ const consulting = [
   .questions a { color: var(--mist); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 
   @media (max-width: 767px) {
+    .more .intro { margin-bottom: 30px; }
+    .paid > li { padding: 30px 24px; }
+    table { margin-top: 24px; }
+    thead { display: none; }
+    tr { display: block; padding: 16px 0; border-bottom: 1px solid; }
+    th, td { display: block; padding: 0; border: 0; }
+    td span { display: inline; }
     .hero h4 { margin-top: 11px; }
     .intro { margin-bottom: 11px; }
     .intro h4 { margin-top: 11px; }
