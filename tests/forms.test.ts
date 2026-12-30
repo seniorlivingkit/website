@@ -74,6 +74,13 @@ test('newsletter sign-up reads clearly in the email', () => {
   assert.deepEqual(r.answers.find((a) => a.label.startsWith('Sign up')), { name: 'newsletter', label: 'Sign up for news and updates', value: 'Yes' });
 });
 
+test('several services can be chosen, and are saved together', () => {
+  const services = ['A care assessment', 'Consulting'];
+  const r = checkSubmission('get-started', { ...contact, subject: 'Hi', service: services });
+  assert.ok(r.ok);
+  assert.equal(r.answers.find((a) => a.name === 'service')?.value, 'A care assessment, Consulting');
+});
+
 test('only known form names are accepted', () => {
   assert.ok(isFormId('quiz'));
   assert.ok(!isFormId('toString'));

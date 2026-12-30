@@ -60,15 +60,16 @@ export const forms = {
     fields: [
       ...fullName,
       ...contactDetails,
-      { name: 'newsletter', label: '', type: 'checkbox', options: ['Sign up for news and updates'] },
       {
         name: 'service',
         label: 'What can we help you with?',
-        type: 'radio',
+        hint: 'Choose as many as you like.',
+        type: 'checkbox',
         options: ['Finding a senior living community', 'A care assessment', 'Consulting', 'I’m not sure yet'],
       },
       { name: 'subject', label: 'Subject', type: 'text', required: true, missing: 'Please add a subject. A few words are plenty.' },
       message,
+      { name: 'newsletter', label: '', type: 'checkbox', options: ['Sign up for news and updates'] },
     ],
   },
   quiz: {
