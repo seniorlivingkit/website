@@ -1,52 +1,45 @@
-// The fees shown on the Services page. To publish a price, replace FEE_TO_CONFIRM
-// with it, for example fee: '$300'.
+// The two services and their fees, shown on the Services page. The summary and what is
+// included for each part of consulting are for the PDF that is still being drafted.
 
-const FEE_TO_CONFIRM = 'Flat fee, confirmed in writing before we start';
+export const firstCall = 'Your first phone call is always free.';
 
 export const placement = {
-  name: 'Partner Community Placement',
+  name: 'Placement',
   fee: 'Free to families',
-  paidBy: 'The community you choose',
-};
-
-export type PaidService = { name: string; fee: string; summary: string; includes: string[] };
-
-export const careAssessment: PaidService = {
-  name: 'Care Assessment',
-  fee: FEE_TO_CONFIRM,
-  summary: 'Not sure how much help is needed? We meet with you, look at the whole picture, and give you a written plan.',
-  includes: [
-    'A conversation about daily life, safety, health needs and budget',
-    'A written summary with a recommended level of care',
-    'A follow-up call to go over your next steps',
-  ],
-};
-
-export const independentSearch: PaidService = {
-  name: 'Independent Community Search',
-  fee: FEE_TO_CONFIRM,
-  summary: 'Sometimes the right place isn’t one of our partners. We search communities that don’t pay us, on your behalf.',
-  includes: [
-    'A shortlist matched to your care needs, location and budget',
-    'A side-by-side comparison of costs and care',
-    'Tours with you, and support through the move',
-  ],
-};
-
-/** Shown only while the nursing home switch in the admin area is on. */
-export const nursingHomeSearch: PaidService = {
-  name: 'Nursing Home Search',
-  fee: FEE_TO_CONFIRM,
-  summary: 'When skilled nursing is the right level of care, we help you compare homes and get ready for admission.',
-  includes: [
-    'A comparison of homes that fit your care and payment needs',
-    'Questions to ask, and tours of your top choices',
-    'A checklist to keep the paperwork organized',
-  ],
+  short: 'We find communities that fit your budget and location, and go with you on every tour. Then we give you a side-by-side comparison sheet, answer your questions, and help you decide with confidence. The community you choose pays us.',
 };
 
 export const consulting = {
   name: 'Consulting',
-  fee: '$150/hour',
-  paidBy: 'You',
+  fee: '$150 an hour, with a retainer to start',
+  short: 'For when you need more than placement, or aren’t ready to move. We’ll go over the retainer on your free call.',
 };
+
+export type ConsultingItem = { name: string; summary: string; includes: string[] };
+
+const items: ConsultingItem[] = [
+  {
+    name: 'Care assessments',
+    summary: 'Not sure how much help is needed? We meet with you, look at the whole picture, and give you a written plan.',
+    includes: ['Daily life, safety, health needs and budget', 'A recommended level of care', 'A call to go over next steps'],
+  },
+  {
+    name: 'Searches beyond our partners',
+    summary: 'Sometimes the right place isn’t one of our partner communities. We search the ones that don’t pay us, too.',
+    includes: ['A shortlist matched to your needs', 'Tours we schedule, and go on with you every time', 'A comparison sheet to review afterward'],
+  },
+  {
+    name: 'Downsizing and family planning',
+    summary: 'Talk through what comes next with Kit, at your own pace.',
+    includes: ['A plan for sorting, selling and moving', 'How care is paid for, in plain language', 'Help getting the family on the same page'],
+  },
+];
+
+/** Shown only while the nursing home switch in the admin area is on. */
+const nursingHomes: ConsultingItem = {
+  name: 'Nursing home searches',
+  summary: 'When skilled nursing is the right level of care, we help you compare homes and get ready for admission.',
+  includes: ['A shortlist that fits your care and payment needs', 'Tours with you, and a comparison sheet', 'A checklist for the paperwork'],
+};
+
+export const consultingItems = (showNursingHomes: boolean) => (showNursingHomes ? [...items, nursingHomes] : items);
