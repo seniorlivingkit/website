@@ -17,7 +17,7 @@ export const consulting = {
   refund: 'If you move into a community that pays us, we refund your $1,500 retainer.',
 };
 
-export const moveHelp = 'Need help downsizing or moving? We’ll connect you with a NASMM-certified move manager.';
+export const moveHelp = 'Need help downsizing or moving? We’ll connect you with a NASMM-certified move manager. Move managers and other professionals we recommend don’t pay us.';
 
 export type Received = { short?: string; full: string };
 

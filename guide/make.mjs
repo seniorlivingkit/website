@@ -57,7 +57,7 @@ ${foot(1)}</section>
 <tr><th>${s.placement.name}</th><td><strong>${s.placement.fee}.</strong> ${s.placement.limit}. The community you choose pays us.</td></tr>
 <tr><th>One-hour consultation</th><td><strong>$150,</strong> counted toward your retainer if you continue.</td></tr>
 <tr><th>${s.consulting.name}</th><td><strong>$1,500 retainer</strong> for your first 10 hours, then <strong>$150 an hour.</strong></td></tr>
-<tr><th>Driving</th><td>Free locally. Trips outside the greater Austin area are billed at the current IRS mileage rate.</td></tr></tbody></table></div>
+<tr><th>Mileage for consulting</th><td>Free within 15 miles of our Cedar Park office. Miles beyond that are billed at the current IRS mileage rate.</td></tr></tbody></table></div>
 <div class="know"><strong>About your retainer.</strong> ${s.consulting.refund} We send it after the community has paid us and its payment is final, up to the amount we were paid. If the community doesn’t pay us, or you decide not to move, we return any hours you didn’t use. The refund doesn’t apply ${nursing ? 'to nursing homes, or ' : ''}when Medicaid or another government program helps pay for care.</div>
 <p class="small">${s.moveHelp} We tell you in writing who pays us for each community. Our list may not include every community that fits your needs, and you can stop working with us at any time. We offer guidance, not medical, legal or financial advice.</p></div>
 ${foot(2)}</section></body></html>`;
