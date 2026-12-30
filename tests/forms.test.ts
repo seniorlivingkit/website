@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkSubmission, forms, isFormId, type FormId } from '../src/lib/forms.ts';
+import { checkSubmission, forms, isFormId, type FormDefinition, type FormId } from '../src/lib/forms.ts';
 import { formatPhone } from '../src/lib/phone.ts';
 
 const contact = { firstName: 'Pat', lastName: 'Lee', phone: '512-555-0100', email: 'pat@example.com', message: 'Hello' };
@@ -56,14 +56,14 @@ test('quiz accepts several mobility answers but not made-up ones', () => {
 });
 
 test('quiz follow-ups count only when their question was shown', () => {
-  const base = { ...quizPerson, dailyLiving: 'No', mobility: 'Independent', meetDate: '2027-01-05', phoneChat: 'Mornings' };
+  const base = { ...quizPerson, dailyLiving: 'No', mobility: 'Independent', meetDate: '2027-01-05', phoneChat: 'Yes' };
   const labels = (meet: string) => {
     const r = checkSubmission('quiz', { ...base, meet });
     assert.ok(r.ok);
     return r.answers.map((a) => a.label);
   };
-  assert.ok(labels('Yes').includes('Date') && !labels('Yes').some((l) => l.startsWith('If no,')));
-  assert.ok(!labels('No').includes('Date') && labels('No').some((l) => l.startsWith('If no,')));
+  assert.ok(labels('Yes').some((l) => l.startsWith('What day')) && !labels('Yes').some((l) => l.includes('on the phone')));
+  assert.ok(!labels('No').some((l) => l.startsWith('What day')) && labels('No').some((l) => l.includes('on the phone')));
 });
 
 test('newsletter sign-up reads clearly in the email', () => {
@@ -85,4 +85,10 @@ test('only known form names are accepted', () => {
   assert.ok(isFormId('quiz'));
   assert.ok(!isFormId('toString'));
   assert.ok(!isFormId(undefined));
+});
+
+test('questions with only Yes and No take one answer', () => {
+  for (const [id, { fields }] of Object.entries(forms) as [string, FormDefinition][])
+    for (const field of fields)
+      if (field.options?.join() === 'Yes,No') assert.equal(field.type, 'radio', `${id} ${field.name}`);
 });
