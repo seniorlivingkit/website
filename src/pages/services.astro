@@ -16,9 +16,8 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
   theme="bright"
 >
   <section class="section theme-bright bar"></section>
-  <section class="blend" data-look="a">
+  <section class="blend">
     <Photo src={bench} alt="An older couple sitting together on a bench by the water" sizes="(min-width: 768px) 60vw, 100vw" position="50% 92%" />
-    <i></i>
     <span class="logo-spot"><Image src={badge} alt="Senior Living Kit" width={400} loading="eager" /></span>
     <div class="words"><h1>Two Ways We Help</h1><p class="large">{firstCall}</p></div>
   </section>
@@ -61,21 +60,12 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
   .bar { padding: var(--header) 0 0; }
   .blend { --h: min(24vw, 420px); position: relative; display: flex; align-items: center; gap: 3vw; height: var(--h); padding-left: var(--gutter); overflow: hidden; background: var(--mist); }
   .blend > :global(.photo) { position: absolute; inset: 0 0 0 auto; width: calc(var(--h) * 2.35); }
-  .blend > i { position: absolute; }
   .logo-spot { position: relative; flex: none; }
   .logo-spot img { width: auto; height: calc(var(--h) * 0.84); }
   .words { position: relative; }
   .blend h1 { font-size: min(3.3vw, 58px); color: var(--teal); }
-  .blend p { margin: 6px 0 0; }
-  [data-look='a'] > :global(.photo) { mask-image: linear-gradient(to right, transparent, #0001 6%, #0004 14%, #0009 23%, #000d 31%, #000 40%); }
-  [data-look='c'] > :global(.photo) { width: calc(var(--h) * 2.1); }
-  [data-look='c'] > i { right: calc(var(--h) * 1.75); top: -35%; width: 200vw; height: 170%; border-right: 5px solid #ad9656; border-radius: 0 calc(var(--h) * 1.4) calc(var(--h) * 1.4) 0 / 0 50% 50% 0; background: var(--mist); }
-  [data-look='b'] { --h: 43vw; height: auto; padding: 0; flex-direction: column-reverse; align-items: stretch; gap: 0; }
-  [data-look='b'] > :global(.photo) { inset: auto 0 0; width: 100%; height: var(--h); }
-  [data-look='b'] .logo-spot { align-self: flex-start; margin: 6.5vw 0 6.5vw var(--gutter); padding: 1.1vw; border-radius: 999px; background: var(--mist); }
-  [data-look='b'] .logo-spot img { height: 27.8vw; }
-  [data-look='b'] .words { padding: 0 0 34px; background: var(--teal); text-align: center; color: #fff; }
-  [data-look='b'] h1 { color: #fff; font-size: var(--h2); }
+  .blend p { margin: 6px 0 0; font-size: min(var(--large), 2.1vw); }
+  .blend > :global(.photo) { mask-image: linear-gradient(to right, transparent, #0001 6%, #0004 14%, #0009 23%, #000d 31%, #000 40%); }
   .offers { padding-block: 40px 56px; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; max-width: 1180px; margin: 0 auto; }
   article { background: var(--mist); }
@@ -92,19 +82,13 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
   .next p { flex-basis: 100%; margin: 0; font-size: var(--small); }
   .pdf { padding: 10px 0; text-underline-offset: 0.2em; }
   @media (max-width: 767px) {
-    .blend, [data-look='b'] { --h: 58vw; height: auto; padding: 0; display: block; }
-    .words, [data-look='b'] .words { position: relative; padding: 16px 20px; background: var(--teal); text-align: center; color: #fff; }
-    .blend { display: flex; flex-direction: column-reverse; gap: 0; align-items: stretch; }
-    [data-look='b'] { display: flex; }
+    .blend { --h: 58vw; height: auto; padding: 0; flex-direction: column-reverse; align-items: stretch; gap: 0; }
+    .words { position: relative; padding: 16px 20px; background: var(--teal); text-align: center; color: #fff; }
     .blend h1 { color: #fff; font-size: var(--h2); }
-    .blend > :global(.photo), [data-look='b'] > :global(.photo) { inset: auto 0 0 auto; height: var(--h); width: 76vw; object-position: 60% 92% !important; }
-    [data-look='b'] > :global(.photo) { width: 100%; object-position: 0 92% !important; }
-    [data-look='c'] > :global(.photo) { width: 78vw; }
-    [data-look='c'] > i { right: 64vw; top: auto; bottom: -20vw; height: 98vw; border-right-width: 3px; }
+    .blend p { font-size: var(--large); }
+    .blend > :global(.photo) { inset: auto 0 0 auto; height: var(--h); width: 76vw; object-position: 60% 92% !important; }
     .logo-spot { height: var(--h); display: flex; align-items: center; padding-left: 4vw; }
-    .logo-spot img, [data-look='b'] .logo-spot img { height: 46vw; }
-    [data-look='b'] .logo-spot { height: auto; align-self: flex-start; margin: 7.5vw 0 7.5vw 3vw; padding: 1.5vw; }
-    [data-look='b'] .logo-spot img { height: 40vw; }
+    .logo-spot img { height: 46vw; }
     .offers { padding-block: 20px 40px; }
     .pair { grid-template-columns: 1fr; gap: 20px; }
     article :global(img) { height: 110px; }

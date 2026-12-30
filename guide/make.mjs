@@ -4,7 +4,7 @@
 // nursing home searches. Needs Playwright. Add --pictures to also save a picture of each page.
 import { readFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import sharp from 'sharp';
+import { blend } from './blend.mjs';
 import * as s from '../src/lib/services.ts';
 
 const [out, flag] = process.argv.slice(2);
@@ -14,7 +14,7 @@ const pictures = flag === '--pictures';
 const root = new URL('..', import.meta.url);
 const data = (path, type) => `data:${type};base64,${readFileSync(new URL(path, root)).toString('base64')}`;
 const image = (name) => data(`src/assets/images/${name}`, name.endsWith('png') ? 'image/png' : 'image/jpeg');
-const photo = `data:image/jpeg;base64,${(await sharp(new URL('src/assets/images/couple-on-lakeside-bench.jpg', root).pathname).resize(1500).jpeg({ quality: 80 }).toBuffer()).toString('base64')}`;
+const photo = await blend(8.5, 3.85, 6.4);
 const font = (family, file, weight, style = 'normal') =>
   `@font-face{font-family:'${family}';font-weight:${weight};font-style:${style};src:url(${data(`node_modules/@fontsource/${file}.woff2`, 'font/woff2')})}`;
 
@@ -28,21 +28,19 @@ ${font('Jost', 'jost/files/jost-latin-400-normal', 400)}${font('Jost', 'jost/fil
 body{font:11.5pt/1.5 Jost;color:#3f4a49;-webkit-print-color-adjust:exact}
 .page{position:relative;width:8.5in;height:11in;overflow:hidden;break-after:page}.page:last-child{break-after:auto}
 h1,h2,h3{font-family:News;font-weight:400;line-height:1.15}h1{font-size:44pt;color:#046361}h2{font-size:26pt;color:#046361}h3{font-size:17pt;color:#046361}
-.top{display:grid;grid-template-columns:3.3in 1fr;height:3.85in}
-.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#dfe8e6}.brand img{height:3in}
-.photo{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
-.body{padding:.45in .7in 0}.lead{margin-top:.12in;font:italic 15pt/1.4 News}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:.5in;margin-top:.32in}.two h3{padding-top:.14in;border-top:2pt solid #046361}
+.top{position:relative;height:3.85in}.top .photo{position:absolute;inset:0;width:100%;height:100%}.brand{position:absolute;left:0.45in;top:0;bottom:0;display:flex;align-items:center}.brand img{height:3in}
+.body{padding:.36in .7in 0}.lead{margin-top:.12in;font:italic 15pt/1.4 News}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.5in;margin-top:.24in}.two h3{padding-top:.14in;border-top:2pt solid #046361}
 .price{margin:.04in 0 .08in;font-weight:600;font-size:12.5pt;color:#8a6a24}
 .head{display:flex;justify-content:space-between;align-items:center;padding:.4in .7in;background:#046361}.head h2{color:#fff}.head img{height:.62in}
 ul.get{columns:2;column-gap:.4in;margin-top:.1in;padding-left:.18in;font-size:10.5pt;line-height:1.4}ul.get li{margin-bottom:.06in;break-inside:avoid}.bill{margin-top:.12in;font-size:10.5pt}.small{margin-top:.16in;font-size:9.5pt;line-height:1.45}
 table{width:100%;margin-top:.12in;border-collapse:collapse;text-align:left}th,td{padding:.075in .1in .075in 0;border-bottom:.75pt solid #b9c8c5;font-weight:400}td{font-size:10.5pt;line-height:1.4}tbody th{width:2.1in;font:14pt/1.2 News}
 .fees{margin-top:.3in}.know{margin-top:.24in;padding:.18in .25in;background:#dfe8e6;font-size:10pt;line-height:1.45}
-.start{margin-top:.34in;font-size:11.5pt}
+.start{margin-top:.27in;font-size:11.5pt}
 footer{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;padding:.17in .7in;background:#495a58;color:#fff;font-size:10.5pt}
 </style><body>
 <section class="page">
-<div class="top"><div class="brand"><img src="${image('senior-living-kit-badge-gold.png')}" alt="Senior Living Kit"></div><img class="photo" src="${photo}" alt=""></div>
+<div class="top"><img class="photo" src="${photo}" alt=""><div class="brand"><img src="${image('senior-living-kit-badge-gold.png')}" alt="Senior Living Kit"></div></div>
 <div class="body"><h1>Services &amp; Fees</h1><p class="lead">Finding the next home is a family decision. Here is how we can help, and what it costs, before you commit to anything.</p>
 <div class="two"><div><h3>${s.placement.name}</h3><p class="price">${s.placement.fee}</p><p>${s.placement.short}</p></div>
 <div><h3>${s.consulting.name}</h3><p class="price">${s.consulting.fee}</p><p>${s.consulting.short} ${s.consulting.refund}</p></div></div>
