@@ -3,7 +3,7 @@ import Photo from '../components/Photo.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ServiceListLive from '../components/ServiceListLive.astro';
 import Base from '../layouts/Base.astro';
-import { consulting, firstCall, moveHelp, placement } from '../lib/services.ts';
+import { consulting, firstCall, moveHelp, nationwide, placement } from '../lib/services.ts';
 import bench from '../assets/images/couple-on-lakeside-bench.jpg';
 import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
 ---
@@ -42,6 +42,7 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
         </div>
       </article>
     </div>
+    <p class="move">{nationwide}</p>
     <p class="move">{moveHelp}</p>
     <div class="next">
       <a class="button" href="/get-started">Book Your Free Call</a>
@@ -65,6 +66,7 @@ import coffee from '../assets/images/woman-relaxing-with-coffee.jpg';
   h3 { margin: 18px 0 0; font-size: 22px; line-height: 1.2; }
   article :global(ul) { margin-top: 8px; }
   .move { margin: 26px 0 0; text-align: center; }
+  .move + .move { margin-top: 10px; }
   .next { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; margin-top: 28px; text-align: center; }
   .next p { flex-basis: 100%; margin: 0; font-size: var(--small); }
   .pdf { padding: 10px 0; text-underline-offset: 0.2em; }

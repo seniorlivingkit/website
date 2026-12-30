@@ -28,8 +28,8 @@ ${font('Jost', 'jost/files/jost-latin-400-normal', 400)}${font('Jost', 'jost/fil
 body{font:11.5pt/1.5 Jost;color:#3f4a49;-webkit-print-color-adjust:exact}
 .page{position:relative;width:8.5in;height:11in;overflow:hidden;break-after:page}.page:last-child{break-after:auto}
 h1,h2,h3{font-family:News;font-weight:400;line-height:1.15}h1{font-size:44pt;color:#046361}h2{font-size:26pt;color:#046361}h3{font-size:17pt;color:#046361}
-.top{display:grid;grid-template-columns:3.3in 1fr;height:4.35in}
-.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#dfe8e6}.brand img{height:3.3in}
+.top{display:grid;grid-template-columns:3.3in 1fr;height:3.85in}
+.brand{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#dfe8e6}.brand img{height:3in}
 .photo{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
 .body{padding:.45in .7in 0}.lead{margin-top:.12in;font:italic 15pt/1.4 News}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:.5in;margin-top:.32in}.two h3{padding-top:.14in;border-top:2pt solid #046361}
@@ -46,7 +46,7 @@ footer{position:absolute;inset:auto 0 0;display:flex;justify-content:space-betwe
 <div class="body"><h1>Services &amp; Fees</h1><p class="lead">Finding the next home is a family decision. Here is how we can help, and what it costs, before you commit to anything.</p>
 <div class="two"><div><h3>${s.placement.name}</h3><p class="price">${s.placement.fee}</p><p>${s.placement.short}</p></div>
 <div><h3>${s.consulting.name}</h3><p class="price">${s.consulting.fee}</p><p>${s.consulting.short} ${s.consulting.refund}</p></div></div>
-<div class="know start"><strong>${s.firstCall}</strong> Call (985) 778-3221 or visit www.seniorlivingkit.com/get-started. We work primarily in Central Texas: Georgetown, Austin, Round Rock, Cedar Park, Pflugerville and San Antonio.</div></div>
+<div class="know start"><strong>${s.firstCall}</strong> Call (985) 778-3221 or visit www.seniorlivingkit.com/get-started. ${s.areas} ${s.nationwide.replace('&', '&amp;')}</div></div>
 ${foot(1)}</section>
 <section class="page"><div class="head"><h2>What you receive</h2><img src="${image('senior-living-kit-wordmark-light.png')}" alt="Senior Living Kit"></div>
 <div class="body" style="padding-top:.3in"><p>With consulting, your hours can go toward any of these:</p>

@@ -6,16 +6,19 @@ export const firstCall = 'Your first phone call is always free.';
 export const placement = {
   name: 'Placement',
   fee: 'Free to families',
-  short: 'We find communities that fit your budget and location, then book your tours and accompany you on up to three of them. After your tours, we create a side-by-side comparison sheet, answer your questions, and help you decide with confidence. The community you choose pays us.',
-  limit: 'Up to three tours or 60 days, whichever comes first',
+  short: 'We find communities that fit your budget and location, then book your tours and go with you on every one. Your first three tours are free. After your tours, we create a side-by-side comparison sheet, answer your questions, and help you decide with confidence. The community you choose pays us.',
+  limit: 'We go with you on every tour, and your first three are free, for up to 60 days. After that, tours are part of consulting',
 };
 
 export const consulting = {
   name: 'Consulting',
   fee: '$150 an hour',
-  short: 'For more tours, communities that don’t pay us, or help planning ahead. A $1,500 retainer covers your first 10 hours.',
+  short: 'For more than three tours, communities that don’t pay us, or help planning ahead. A $1,500 retainer covers your first 10 hours.',
   refund: 'If you move into a community that pays us, we refund your $1,500 retainer.',
 };
+
+export const areas = 'We work primarily in Central Texas: Georgetown, Austin, Round Rock, Cedar Park, Pflugerville and San Antonio.';
+export const nationwide = 'Moving farther away? We help families nationwide through our National Placement & Referral Alliance (NPRA) and Certified Senior Advisor (CSA) networks.';
 
 export const moveHelp = 'Need help downsizing or moving? We’ll connect you with a NASMM-certified move manager. Move managers and other professionals we recommend don’t pay us.';
 
