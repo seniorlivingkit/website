@@ -24,12 +24,15 @@ for (const field of form.fields) {
         return (
           <fieldset class="field" {...when} aria-describedby={`${key(field)}-error`}>
             <legend class:list={{ 'visually-hidden': !field.label }}>{field.label || field.options[0]} {required}</legend>
-            {field.options.map((option) => (
-              <label class="option">
-                <input type={field.type as 'radio'} name={field.name} value={option} />
-                <span>{option}</span>
-              </label>
-            ))}
+            {field.hint && <p class="hint">{field.hint}</p>}
+            <div class="options">
+              {field.options.map((option) => (
+                <label class="option">
+                  <input type={field.type as 'radio'} name={field.name} value={option} />
+                  <span>{option}</span>
+                </label>
+              ))}
+            </div>
             <p class="error" id={`${key(field)}-error`} data-error={field.name}></p>
           </fieldset>
         );
@@ -63,14 +66,10 @@ for (const field of form.fields) {
     <label>Leave this empty <input type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" /></label>
   </div>
   <button class="button" type="submit">{form.submit}</button>
-  <p class="status" role="status"></p>
-  <template data-failed>
-    Sorry, your message could not be sent. Please {site.email && <Fragment>email <a href={`mailto:${site.email}`}>{site.email}</a> or </Fragment>}call <a href={site.phoneLink}>{site.phone}</a>.
-  </template>
   <noscript><p>To send this form, please turn on JavaScript, or call {site.phone}.</p></noscript>
 </form>
 {/* Shown when everything is ready to send except an email. It encourages, and never blocks. */}
-<dialog aria-labelledby={`${id}-ask-title`}>
+<dialog data-ask={id} aria-labelledby={`${id}-ask-title`}>
   <form method="dialog" novalidate>
     <h3 id={`${id}-ask-title`}>Could we have your email, too?</h3>
     <p>Thank you, we have your phone number. If we miss each other by phone, an email gives us a second way to get back to you, so you’re much more likely to hear from us.</p>
@@ -83,12 +82,29 @@ for (const field of form.fields) {
     </div>
   </form>
 </dialog>
+{/* Shown when something is missing. Closing it leads to the first field that needs attention. */}
+<dialog data-missing={id} aria-labelledby={`${id}-missing-title`}>
+  <form method="dialog">
+    <h3 id={`${id}-missing-title`}></h3>
+    <p>Nothing has been sent yet, and everything you’ve filled in is still here. We just need this from you:</p>
+    <ul></ul>
+    <div class="choices"><button class="button">OK, show me where</button></div>
+  </form>
+</dialog>
+{/* Shown when the form is fine but could not be sent. */}
+<dialog data-failed={id} aria-labelledby={`${id}-failed-title`}>
+  <form method="dialog">
+    <h3 id={`${id}-failed-title`}>Sorry, your message didn’t go through</h3>
+    <p>This is a problem on our side, not something you did. Everything you’ve filled in is still here, so you can close this and try again in a few minutes.</p>
+    <p>If you’d rather not wait, please call us at <a href={site.phoneLink}>{site.phone}</a>{site.email && <Fragment> or email <a href={`mailto:${site.email}`}>{site.email}</a></Fragment>}. We’d love to hear from you.</p>
+    <div class="choices"><button class="button">OK</button></div>
+  </form>
+</dialog>
 
 <script>
   import { checkSubmission, type FormId } from '../lib/forms.ts';
 
   for (const form of document.querySelectorAll<HTMLFormElement>('form[data-form]')) {
-    const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
 
     const collect = () => {
@@ -110,6 +126,13 @@ for (const field of form.fields) {
     form.addEventListener('change', update);
     update();
 
+    const dialog = (kind: string) => document.querySelector<HTMLDialogElement>(`dialog[data-${kind}="${form.dataset.form}"]`)!;
+    const missing = dialog('missing');
+    const failed = dialog('failed');
+    const ask = dialog('ask');
+    let next: HTMLElement | undefined;
+
+    /** Marks each field that needs attention, and explains them all in a pop-up. */
     const showErrors = (errors: Record<string, string>) => {
       let first: HTMLElement | undefined;
       for (const slot of form.querySelectorAll<HTMLElement>('[data-error]')) {
@@ -123,10 +146,22 @@ for (const field of form.fields) {
           }
         }
       }
-      first?.focus();
+      const problems = Object.values(errors);
+      if (!problems.length) return;
+      next = first;
+      missing.querySelector('h3')!.textContent = `Almost there! Just ${problems.length === 1 ? 'one more thing' : 'a few more things'}`;
+      missing.querySelector('ul')!.replaceChildren(
+        ...problems.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
+      );
+      missing.showModal();
     };
+    // However it is closed (button, Escape), go to the first field in the list.
+    missing.addEventListener('close', () => {
+      next?.focus({ preventScroll: true });
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      next?.closest('.field')?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    });
 
-    const ask = form.nextElementSibling as HTMLDialogElement;
     const askEmail = ask.querySelector('input')!;
     const askError = ask.querySelector<HTMLElement>('.error')!;
     const email = form.querySelector<HTMLInputElement>('[name=email]')!;
@@ -162,12 +197,14 @@ for (const field of form.fields) {
     const send = async () => {
       if (button.disabled) return;
       button.disabled = true;
-      status.replaceChildren();
+      const label = button.textContent;
+      button.textContent = 'Sending…';
       try {
         const response = await fetch('/api/forms', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(collect()),
+          signal: AbortSignal.timeout(20_000),
         });
         if (response.status === 422) {
           showErrors((await response.json()).errors);
@@ -181,10 +218,10 @@ for (const field of form.fields) {
         form.replaceWith(thanks);
         thanks.focus();
       } catch {
-        showErrors({});
-        status.append(form.querySelector<HTMLTemplateElement>('template[data-failed]')!.content.cloneNode(true));
+        failed.showModal();
       } finally {
         button.disabled = false;
+        button.textContent = label;
       }
     };
   }
@@ -206,17 +243,23 @@ for (const field of form.fields) {
   }
   .group label { font-size: var(--small); }
   label { display: block; padding-bottom: 4px; }
-  .required, .hint { font-size: var(--small); opacity: 0.7; }
+  .required, .hint { font-size: var(--small); opacity: 0.9; }
   .required { margin-left: 4px; }
   .hint { margin: 0 0 8px; }
   input:not([type='checkbox'], [type='radio']), textarea { display: block; width: 100%; min-height: 42px; padding: 5px 10px; border: 1px solid transparent; border-radius: 0; background: rgb(255 255 255 / 0.78); color: #000; font: inherit; line-height: 1.4; }
   textarea { min-height: 100px; resize: vertical; }
-  .option { display: flex; align-items: center; gap: 11px; width: fit-content; padding: 6px 12px 10px 0; font-size: var(--small); cursor: pointer; }
-  .option input { appearance: none; flex: none; width: 16px; height: 16px; margin: 0; border: 1px solid currentColor; border-radius: 50%; }
-  .option input:checked { background: currentColor; box-shadow: inset 0 0 0 3px var(--bg); }
+  /* The choices sit in one white panel, so they read as part of the form. */
+  .options { margin-top: 6px; padding: 14px 20px; background: var(--white); }
+  .option { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 4px 0; color: #000; font-size: var(--base); line-height: 1.35; cursor: pointer; }
+  .option:has(:checked) { font-weight: 500; }
+  .option:has(:focus-visible) { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .option input { appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--ink); border-radius: 4px; background: var(--white) center / 18px no-repeat; outline: none; cursor: inherit; }
+  .option input[type='radio'] { border-radius: 50%; }
+  .option input:checked { border-color: var(--teal); background-color: var(--teal); }
+  .option input[type='checkbox']:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.500 9.500l3.500 3.500 7.500-8' fill='none' stroke='white' stroke-width='2.500'/%3E%3C/svg%3E"); }
+  .option input[type='radio']:checked { box-shadow: inset 0 0 0 4px var(--white); }
   .error { margin: 4px 0 0; font-size: var(--small); font-weight: 700; }
   .error:empty { display: none; }
-  .status { margin: 16px 0 0; }
   .trap { position: absolute; left: -999em; }
   button { margin-top: 4px; }
   dialog { width: min(520px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: 8px; background: var(--white); color: var(--ink); line-height: 1.55; }
@@ -226,6 +269,10 @@ for (const field of form.fields) {
   dialog .error { color: #a32a1c; }
   .choices { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: 20px; }
   .choices .button { background: var(--teal); color: var(--white); }
+  dialog ul { margin: 0; padding-left: 22px; }
+  dialog li + li { margin-top: 8px; }
+  dialog li::marker { color: var(--teal); }
+  form [aria-invalid]:not([type='checkbox'], [type='radio']) { box-shadow: 0 0 0 2px #a32a1c; }
   .skip-email { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
   :global(.thanks) { outline: none; }
 </style>
